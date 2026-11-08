@@ -1928,7 +1928,7 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('ope
 // ทุกครั้งที่ปล่อยเวอร์ชันใหม่: แก้ APP_VERSION ในไฟล์นี้ และ APP_LATEST_VERSION ใน Code.gs ให้เป็นเลขเดียวกัน
 // รูปแบบ 'YYYY-MM-DD.NN' (เทียบเป็นข้อความได้ — เวอร์ชันใหม่กว่าจะมีค่ามากกว่า)
 // ============================================================
-const APP_VERSION='2026-10-17.18';
+const APP_VERSION='2026-10-17.20';
 let _updateDismissedAt=0,_lastUpdateCheck=0;
 
 async function checkAppUpdate(force=false){
@@ -2695,12 +2695,30 @@ function updateMonthNavBtns(){
   if(next) next.textContent=`${MONTHS_TH[nm-1]} →`;
 }
 
+// ── ลำดับปี (ปีงบ ต.ค.–ก.ย.) ให้นับต่อเนื่องข้ามเดือน ──
+// ยอดตั้งต้นของปีงบที่เริ่มใช้ระบบกลางปี (เลขท้าย 2 หลัก พ.ศ.): ปีงบ 69 มีผู้ป่วยสะสม 652 คนก่อนเดือนกันยายน — ปีงบนี้คงวิธีเดิมไว้
+const FISCAL_YEAR_OFFSET={69:652};
+let _yearSeqBase=0;                 // จำนวนผู้ป่วยรับใหม่ของเดือนก่อนๆ ในปีงบเดียวกัน (ใช้เป็นเลขตั้งต้นของเดือนที่เปิดอยู่)
+let _fyCountsCache={};              // แคชต่อปีงบ 2 นาที (เดือนก่อนๆ แทบไม่เปลี่ยน)
+const fiscalYY=(m,y)=>{const be=y+543;return m>=10?((be+1)%100):(be%100);};
+async function loadYearSeqBase(m,y,force){
+  _yearSeqBase=0;
+  if(FISCAL_YEAR_OFFSET[fiscalYY(m,y)]!==undefined)return;       // ปีงบที่มียอดตั้งต้นเอง
+  const idx=m>=10?m-10:m+2;                                      // เดือนที่เท่าไรในปีงบ (ต.ค.=0 … ก.ย.=11)
+  if(idx===0)return;                                             // ตุลาคม: เริ่ม 1 ใหม่
+  const fyBE=m>=10?y+544:y+543;
+  try{
+    let c=_fyCountsCache[fyBE];
+    if(force||!c||Date.now()-c.t>120000){c={t:Date.now(),rows:await api('getFyCounts',{fy:fyBE})};_fyCountsCache[fyBE]=c;}
+    _yearSeqBase=c.rows.slice(0,idx).reduce((a,r)=>a+(r.count||0),0);
+  }catch(e){_yearSeqBase=0;}                                     // Code.gs เก่า/ออฟไลน์ → เริ่ม 1 ใหม่เหมือนเดิม ไม่ให้หน้ารายชื่อพัง
+}
 async function loadPatients(forceRefresh=false){
   const m=parseInt(document.getElementById('fMonth').value);
   const y=parseInt(document.getElementById('fYear').value);
   document.getElementById('ptTblTitle').textContent='รายชื่อผู้ป่วย — '+MONTHS_TH[m-1]+' '+y;
   showLoad('กำลังโหลด '+MONTHS_TH[m-1]+'...');
-  try{_pts=await api('getPatients',{month:m,year:y});_curPg=1;applyFilter();updateStats();startNewsBoard();}
+  try{const r=await Promise.all([api('getPatients',{month:m,year:y}),loadYearSeqBase(m,y,forceRefresh)]);_pts=r[0];_curPg=1;applyFilter();updateStats();startNewsBoard();}
   catch(e){toast(e.message,true);}finally{hideLoad();}
 }
 function updateStats(){
@@ -4290,16 +4308,15 @@ function renderTbl(){
   
   // คำนวณลำดับปีงบ (ต.ค.-ก.ย.) เริ่ม1ใหม่ทุกต.ค.
   // ปีงบ 69 (ต.ค.68-ก.ย.69): ก่อนเดือนกันยายน 69 มีผู้ป่วยสะสม 652 คนแล้ว
-  const FISCAL_YEAR_OFFSET={69:652}; // ปีงบ พ.ศ. (เลขท้าย 2 หลัก): ยอดสะสมก่อนเริ่มใช้ระบบ
-  const getFiscalYear=(m,y)=>{const be=y+543;return m>=10?((be+1)%100):(be%100);}; // ได้เลขท้าย 2 หลัก พ.ศ.
-  const fy=getFiscalYear(m,yr);
-  const offset=FISCAL_YEAR_OFFSET[fy]||0;
+  const fy=fiscalYY(m,yr);
+  const offset=FISCAL_YEAR_OFFSET[fy]!==undefined?FISCAL_YEAR_OFFSET[fy]:_yearSeqBase;   // ปีงบ 69 = ยอดตั้งต้นเดิม | ปีงบอื่น = จำนวนผู้ป่วยของเดือนก่อนๆ ในปีงบ
   let yearSeqCounter=offset;
-  const allSorted=[..._filtPts].sort((a,b)=>(a['Admit (Date)']||'').localeCompare(b['Admit (Date)']||''));
+  const allSorted=[..._pts].sort((a,b)=>(a['Admit (Date)']||'').localeCompare(b['Admit (Date)']||''));
   const yearSeqMap={};
+  // นับผู้ป่วยครั้งเดียวตอนรับเข้า: แถว "ยกมา/ยกยอด" (ผู้ป่วยที่ค้างมาจากเดือนก่อน นับไปแล้ว) ไม่นับซ้ำ — ส่วนแถวเดือนเก่าของคนที่ค้างเดือนต้องนับ (เป็นแถวรับเข้าจริง)
+  const isCarriedIn=q=>q['การรับ']==='ยกมา'||q['การรับ']==='ยกยอด';
   allSorted.forEach(p=>{
-    const isCarryover=p['การรับ']==='ยกมา'||p['การรับ']==='ยกยอด'||dcMatch(p['เหตุผลจำหน่าย']||'','carryover');
-    if(!isCarryover && p['Admit (Date)']){
+    if(!isCarriedIn(p) && p['Admit (Date)']){
       yearSeqCounter++;
       yearSeqMap[p.id||p['HN']+p['Admit (Date)']]=yearSeqCounter;
     }
@@ -4313,7 +4330,7 @@ function renderTbl(){
     const dcC=dcMatch(dc,'dead')?'f-red':dcMatch(dc,'palliative')?'f-yellow':'';
     const pid=p.id||String(p._row);
     const isCarryover=p['การรับ']==='ยกมา'||p['การรับ']==='ยกยอด'||dcMatch(dc,'carryover');
-    const yearSeq=isCarryover?'<span style="color:#9ca3af;font-size:10px">ค้าง</span>':`<b style="color:#1565c0">${yearSeqMap[p.id||p['HN']+p['Admit (Date)']]||'-'}</b>`;
+    const yearSeq=isCarriedIn(p)?'<span style="color:#9ca3af;font-size:10px">ค้าง</span>':`<b style="color:#1565c0">${yearSeqMap[p.id||p['HN']+p['Admit (Date)']]||'-'}</b>`;
     return `<tr class="${getRowClass(p)}">
       <td style="color:#9ca3af">${s+i+1}</td>
       <td style="text-align:center">${yearSeq}</td>

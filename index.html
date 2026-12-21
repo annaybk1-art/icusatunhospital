@@ -904,27 +904,6 @@ textarea.kx-in{overflow:hidden}
           </div>
           <div class="search-wrap">
             <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-            <select id="srchField" onchange="applyFilter()" class="sel-sm" style="font-size:11px">
-              <option value="all">ทั้งหมด</option>
-              <option value="name">ชื่อ-สกุล</option>
-              <option value="hn">HN</option>
-              <option value="dx">Dx (โรค)</option>
-              <option value="doctor">แพทย์</option>
-              <option value="ud">U/D</option>
-              <option value="bed">เตียง</option>
-              <option value="dc">เหตุผลจำหน่าย</option>
-              <option value="infection">การติดเชื้อ</option>
-              <option value="cpr">CPR</option>
-              <option value="bedsore">Bedsore</option>
-              <option value="recorder_dc">ผู้บันทึก D/C</option>
-              <optgroup label="ตามหัวคอลัมน์ในตาราง">
-                <option value="col:2">Admit (วันที่)</option><option value="col:3">เวลา</option><option value="col:7">อายุ</option>
-                <option value="col:9">ยาเดิม</option><option value="col:10">Last dose</option><option value="col:13">ประเภท</option>
-                <option value="col:14">D/C (วันที่)</option><option value="col:15">วันนอน</option><option value="col:17">รับยาเดิม 24 ชม.</option>
-                <option value="col:19">Apache IV</option><option value="col:21">Falling</option>
-                <option value="col:23">Unplan CPR</option><option value="col:24">Unplan ICU</option><option value="col:25">Re-admit</option><option value="col:26">สถานะ</option>
-              </optgroup>
-            </select>
             <input type="text" id="srch" placeholder="ค้นหา..." oninput="applyFilter()">
           </div>
         </div>
@@ -1925,7 +1904,7 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('ope
 // ทุกครั้งที่ปล่อยเวอร์ชันใหม่: แก้ APP_VERSION ในไฟล์นี้ และ APP_LATEST_VERSION ใน Code.gs ให้เป็นเลขเดียวกัน
 // รูปแบบ 'YYYY-MM-DD.NN' (เทียบเป็นข้อความได้ — เวอร์ชันใหม่กว่าจะมีค่ามากกว่า)
 // ============================================================
-const APP_VERSION='2026-10-17.86';
+const APP_VERSION='2026-10-17.87';
 let _updateDismissedAt=0,_lastUpdateCheck=0;
 
 async function checkAppUpdate(force=false){
@@ -3199,10 +3178,18 @@ function applyFilter(){
       bedsore:['Pressure Injury'],
       recorder_dc:['ผู้บันทึก D/C'],
     };
-    if(field==='all') return Object.entries(p).some(([k,v])=>{
-      if(['Diagnosis แรกรับ','Diag สุดท้าย','U/D'].includes(k)) return matchWord(v,q);
-      return String(v||'').toLowerCase().includes(q);
-    });
+    if(field==='all'){
+      if(Object.entries(p).some(([k,v])=>{
+        if(['Diagnosis แรกรับ','Diag สุดท้าย','U/D'].includes(k)) return matchWord(v,q);
+        return String(v||'').toLowerCase().includes(q);
+      })) return true;
+      // พิมพ์ชื่อหัวคอลัมน์ได้ เช่น "unplan cpr" "unplan icu" "re-admit" "cpr" → ได้เฉพาะรายที่เป็น "ใช่/Yes"
+      const qq=q.trim().replace(/\s+/g,' ');
+      const flags=[['unplan cpr','Unplanned CPR','ใช่'],['unplanned cpr','Unplanned CPR','ใช่'],['unplan icu','Unplanned ICU','ใช่'],['unplanned icu','Unplanned ICU','ใช่'],['re-admit','Re-admit ICU','ใช่'],['readmit','Re-admit ICU','ใช่'],['cpr','CPR','Yes']];
+      if(flags.some(([t,k,v])=>t.startsWith(qq)&&qq.length>=3&&p[k]===v)) return true;
+      // ค้นตามข้อความที่เห็นในตาราง (วันที่แบบ 20/12/2569, วันนอน ฯลฯ)
+      return CF_GET.some(g=>{if(!g)return false;try{return g(p).toLowerCase().includes(q);}catch(e){return false;}});
+    }
     return (fieldMap[field]||[]).some(k=>matchWord(p[k],q));
   });
   _curPg=1;renderTbl();

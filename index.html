@@ -926,9 +926,9 @@ textarea.kx-in{overflow:hidden}
             <thead><tr>
               <th>#</th><th>ลำดับปี</th><th>Admit</th><th>เวลา</th><th>เตียง</th><th>ชื่อ-สกุล</th><th>HN</th>
               <th>อายุ</th><th>U/D</th><th>ยาเดิม</th><th>Dx แรกรับ</th><th>แพทย์</th><th>ประเภท</th>
-              <th>D/C</th><th>วันนอน</th><th>เหตุผล DC</th><th>รับยาเดิม 24 ชม.</th><th>ผู้บันทึก D/C</th><th>Apache IV</th><th>Bedsore</th><th>Falling</th><th>CPR</th><th>สถานะ</th><th>จัดการ</th>
+              <th>D/C</th><th>วันนอน</th><th>เหตุผล DC</th><th>รับยาเดิม 24 ชม.</th><th>ผู้บันทึก D/C</th><th>Apache IV</th><th>Bedsore</th><th>Falling</th><th>CPR</th><th>Unplan CPR</th><th>Unplan ICU</th><th>Re-admit</th><th>สถานะ</th><th>จัดการ</th>
             </tr></thead>
-            <tbody id="ptTbl"><tr><td colspan="18" class="loading-msg">กำลังโหลด...</td></tr></tbody>
+            <tbody id="ptTbl"><tr><td colspan="21" class="loading-msg">กำลังโหลด...</td></tr></tbody>
           </table>
         </div>
         <div class="pager">
@@ -1918,7 +1918,7 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('ope
 // ทุกครั้งที่ปล่อยเวอร์ชันใหม่: แก้ APP_VERSION ในไฟล์นี้ และ APP_LATEST_VERSION ใน Code.gs ให้เป็นเลขเดียวกัน
 // รูปแบบ 'YYYY-MM-DD.NN' (เทียบเป็นข้อความได้ — เวอร์ชันใหม่กว่าจะมีค่ามากกว่า)
 // ============================================================
-const APP_VERSION='2026-10-17.82';
+const APP_VERSION='2026-10-17.83';
 let _updateDismissedAt=0,_lastUpdateCheck=0;
 
 async function checkAppUpdate(force=false){
@@ -3226,6 +3226,9 @@ const PTX_COLS=[
  {k:'vent',t:'Ventilator',f:p=>p['Ventilator (Name)']},
  {k:'pi',t:'Bedsore',f:p=>{try{return (JSON.parse(p['Pressure Injury']||'[]')||[]).map(e=>e.grade||'').join(', ');}catch(e){return '';}}},
  {k:'cpr',t:'CPR',f:p=>p['CPR']==='Yes'?'CPR':''},
+ {k:'unCpr',t:'Unplanned CPR',f:p=>p['Unplanned CPR']},
+ {k:'unIcu',t:'Unplanned ICU',f:p=>p['Unplanned ICU']},
+ {k:'readm',t:'Re-admit ICU',f:p=>p['Re-admit ICU']},
  {k:'st',t:'สถานะ',f:p=>p['สถานะ']}
 ];
 function ptxFilterText(){
@@ -3289,7 +3292,7 @@ function getRowClass(p){
 }
 function renderTbl(){
   const s=(_curPg-1)*pgSz,e=Math.min(s+pgSz,_filtPts.length),rows=_filtPts.slice(s,e);
-  if(!rows.length){document.getElementById('ptTbl').innerHTML=`<tr><td colspan="19" class="loading-msg">ไม่พบข้อมูล</td></tr>`;document.getElementById('pgInfo').textContent='ไม่พบข้อมูล';return;}
+  if(!rows.length){document.getElementById('ptTbl').innerHTML=`<tr><td colspan="22" class="loading-msg">ไม่พบข้อมูล</td></tr>`;document.getElementById('pgInfo').textContent='ไม่พบข้อมูล';return;}
   const m=parseInt(document.getElementById('fMonth').value),yr=parseInt(document.getElementById('fYear').value);
   
   // คำนวณลำดับปีงบ (ต.ค.-ก.ย.) เริ่ม1ใหม่ทุกต.ค.
@@ -3340,6 +3343,9 @@ function renderTbl(){
       <td style="text-align:center;font-size:10px">${(()=>{try{const ev=JSON.parse(p['Pressure Injury']||'[]');return ev.length?ev.map(e=>e.grade||'').join(', '):'-';}catch(e){return '-';}})()}</td>
       <td>${fl?`<span class="${flC}">${fl}</span>`:'-'}</td>
       <td style="text-align:center">${p['CPR']==='Yes'?'<span style="color:#c62828;font-weight:700">CPR</span>':'-'}</td>
+      <td style="text-align:center;font-size:11px">${p['Unplanned CPR']==='ใช่'?'<span style="color:#c62828;font-weight:700">ใช่</span>':(p['Unplanned CPR']==='ไม่ใช่'?'ไม่ใช่':'-')}</td>
+      <td style="text-align:center;font-size:11px">${p['Unplanned ICU']==='ใช่'?'<span style="color:#c62828;font-weight:700">ใช่</span>':(p['Unplanned ICU']==='ไม่ใช่'?'ไม่ใช่':'-')}</td>
+      <td style="text-align:center;font-size:11px">${p['Re-admit ICU']==='ใช่'?'<span style="color:#c62828;font-weight:700">ใช่</span>':(p['Re-admit ICU']==='ไม่ใช่'?'ไม่ใช่':'-')}</td>
       <td><span class="badge ${st==='จำหน่ายแล้ว'?'b-dc':'b-admit'}">${st}</span></td>
       <td><span style="display:flex;gap:2px">
         ${kxAllowed()?`<button class="btn btn-outline btn-sm" title="Kardex" onclick="openKardex('${esc(pid)}',{m:${m},y:${yr},ro:1})">📋</button>`:''}
@@ -3575,7 +3581,9 @@ function buildForm(p){
         ${fg('Ward/Hospital จำหน่าย',sel('Ward/Hospital',DC_WARD,p['Ward/Hospital']))}
         ${fg('ผู้บันทึก D/C',sel('ผู้บันทึก D/C',o('recorderDC'),p['ผู้บันทึก D/C'],'recorderDC'))}
         ${fg('รวมวันนอน',inp('รวมวันนอน','number',p['รวมวันนอน']||''),'','auto')}
-        ${fg('CPR',sel('CPR',['Yes','No'],p['CPR']),'','จำเป็นเมื่อ D/C',true)}
+        ${fg('CPR',`<select name="CPR" onchange="cprRefresh()"><option value="">-- เลือก --</option>${['Yes','No'].map(v=>`<option value="${v}" ${p['CPR']===v?'selected':''}>${v}</option>`).join('')}</select>`,'','จำเป็นเมื่อ D/C',true)}
+        <div id="unCprBox" class="fg" style="display:${p['CPR']==='Yes'?'block':'none'}"><label>Unplanned CPR หรือไม่ <span class="req">*</span></label>
+          <select name="Unplanned CPR"><option value="">-- เลือก --</option>${['ใช่','ไม่ใช่'].map(v=>`<option value="${v}" ${p['Unplanned CPR']===v?'selected':''}>${v}</option>`).join('')}</select></div>
         ${fg('Palliative',sel('Palliative',['Yes','No'],p['Palliative']||(dcPallSuggest?'Yes':''))+`<div id="palHint" class="kx-hint" style="display:${(!p['Palliative']&&dcPallSuggest)?'block':'none'}">💡 แนะนำ Yes ตามที่บันทึกใน Kardex (Palliative = Yes) — แก้ได้</div>`,'','จำเป็นเมื่อ D/C',true)}
         ${fg('หมายเหตุ',`<textarea name="หมายเหตุ">${p['หมายเหตุ']||''}</textarea>`,true)}
       </div></div>`,
@@ -3645,7 +3653,7 @@ ${admSectionHtml(p,'form',false)}`,
     'C-Line (End.)','C-Line (day)','F/C (Start)','F/C (END)','F/C (day)',
     'ICD (Start)','ICD (End)','ICD (day)','DL for HD (Start)','DL for HD (End)','DL for HD (day)','Falling','APACHE II','Pain score',
     'VAP','CAUTI','CLABSI','SSI','MDR','ชนิดของเชื้อที่พบ','ชนิดสิ่งส่งตรวจ',
-    'CPR','Palliative','มีแผนกที่ Consult','แผนกที่ Consult','แพทย์ที่ Consult','ผ่าตัด','จำนวนครั้งผ่าตัด','ชนิดการผ่าตัด','วันที่ผ่าตัด','Kardex',...KX_ALL_COLS,'แพ้ยา','ยา HD','SOS Score','ประเภทผู้ป่วย ICU',
+    'CPR','Unplanned CPR','Palliative','มีแผนกที่ Consult','แผนกที่ Consult','แพทย์ที่ Consult','ผ่าตัด','จำนวนครั้งผ่าตัด','ชนิดการผ่าตัด','วันที่ผ่าตัด','Kardex',...KX_ALL_COLS,'แพ้ยา','ยา HD','SOS Score','ประเภทผู้ป่วย ICU',
     'การหายใจ','dxSpecialType','nurseInCharge','IV (Start)','IV (End)','IV (day)','หมายเหตุ',
     'Pressure Injury','Pressure Injury Date','Unplanned Extubation','Unplanned Extubation Date',
     'Medication Error','Medication Error Date','Medication Error Type','ICDSC Score',
@@ -3846,6 +3854,7 @@ function initDcAutoStatus(){
   const d=document.querySelector('#modalBd [name="D/C (Date)"]');
   if(d)d.addEventListener('change',onDcDateChange);
 }
+function cprRefresh(){const c=document.querySelector('#ptModal [name="CPR"]'),b=document.getElementById('unCprBox');if(b)b.style.display=(c&&c.value==='Yes')?'block':'none';}
 function medRefresh(){
   const g=n=>document.querySelector('#ptModal [name="'+n+'"]');
   const has=g('ยาเดิม')&&g('ยาเดิม').value==='มี',no=g('รับยาเดิมก่อน D/C 24 ชม.')&&g('รับยาเดิมก่อน D/C 24 ชม.').value==='ไม่';
@@ -4093,6 +4102,7 @@ async function savePatient(){
   const baseReq={'ชื่อ-สกุล':'ชื่อ-สกุล','HN':'HN','อายุ':'อายุ','สิทธิ':'สิทธิ์','Admit (Date)':'วันที่ Admit','Admit (Time)':'เวลา Admit','เตียง':'เตียง','การรับ':'ประเภทการรับ','ผู้บันทึก Admit':'ผู้บันทึก Admit','Unplanned ICU':'Unplanned ICU','Re-admit ICU':'Re-admit ICU','ประเภทผู้ป่วย':'ประเภทผู้ป่วย','ผ่าตัด':'ผ่าตัด','Diagnosis แรกรับ':'Diagnosis แรกรับ (Dx)','U/D':'โรคประจำตัว (U/D)'};
   if(data['การรับ']!=='ยกมา') baseReq['Ward ที่รับ']='Ward ที่รับ';
   if(data['รับยาเดิมก่อน D/C 24 ชม.']!=='ไม่')data['เหตุผลไม่ได้รับยาเดิม']='';
+  if(data['CPR']!=='Yes') data['Unplanned CPR']='';
   const missing=Object.entries(baseReq).filter(([k])=>!data[k]).map(([,v])=>v);
   // แพทย์เจ้าของไข้ และ SOS Score: บังคับกรอก — ผู้ป่วยใหม่ต้องมีเสมอ ส่วนผู้ป่วยเดิมที่ยังไม่เคยมีค่านี้ (บันทึกก่อนมีการบังคับ)
   // จะไม่ถูกบล็อกตอนแก้อย่างอื่น (เช่น D/C) แต่ถ้าเดิมมีค่าอยู่แล้วจะลบทิ้งให้ว่างไม่ได้
@@ -4136,6 +4146,7 @@ async function savePatient(){
   if(isDischarge){
     const dcReq={'D/C (Date)':'วันที่ D/C','D/C (Time)':'เวลา D/C','เหตุผลจำหน่าย':'เหตุผลจำหน่าย','CPR':'CPR','Palliative':'Palliative'};
     if(data['เหตุผลจำหน่าย']!=='Dead') dcReq['Ward/Hospital']='Ward/Hospital';
+    if(data['CPR']==='Yes') dcReq['Unplanned CPR']='Unplanned CPR (ใช่/ไม่ใช่)';
     const mDC=Object.entries(dcReq).filter(([k])=>!data[k]).map(([,v])=>v);
     // บังคับกรอกสาเหตุการเสียชีวิตเมื่อ Dead
     if(data['เหตุผลจำหน่าย']==='Dead'&&!data['สาเหตุการเสียชีวิต']) mDC.push('สาเหตุการเสียชีวิต');

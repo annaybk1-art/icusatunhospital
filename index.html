@@ -354,6 +354,7 @@ td{padding:7px 7px;border-bottom:1px solid var(--theme-tbl-border);vertical-alig
 
 /* sticky scrollbar ล่างจอ + sticky header */
 #sec-patients table thead th{position:sticky;top:0;z-index:4;background:linear-gradient(135deg,var(--page-primary-dark),var(--page-primary))}
+#sec-patients table thead #cfRow th{background:#eef2f7;top:32px;z-index:3;padding:2px 3px}
 #ptScrollMirror{display:none}
 #ptScrollMirrorInner{display:none}
 /* ════ IN CHARGE ════ */
@@ -925,10 +926,10 @@ textarea.kx-in{overflow:hidden}
           <table>
             <thead><tr>
               <th>#</th><th>ลำดับปี</th><th>Admit</th><th>เวลา</th><th>เตียง</th><th>ชื่อ-สกุล</th><th>HN</th>
-              <th>อายุ</th><th>U/D</th><th>ยาเดิม</th><th>Dx แรกรับ</th><th>แพทย์</th><th>ประเภท</th>
+              <th>อายุ</th><th>U/D</th><th>ยาเดิม</th><th>Last dose</th><th>Dx แรกรับ</th><th>แพทย์</th><th>ประเภท</th>
               <th>D/C</th><th>วันนอน</th><th>เหตุผล DC</th><th>รับยาเดิม 24 ชม.</th><th>ผู้บันทึก D/C</th><th>Apache IV</th><th>Bedsore</th><th>Falling</th><th>CPR</th><th>Unplan CPR</th><th>Unplan ICU</th><th>Re-admit</th><th>สถานะ</th><th>จัดการ</th>
-            </tr></thead>
-            <tbody id="ptTbl"><tr><td colspan="21" class="loading-msg">กำลังโหลด...</td></tr></tbody>
+            </tr><tr id="cfRow"><th style="padding:2px"><button onclick="cfClear()" title="ล้างตัวกรองหัวคอลัมน์" style="font-size:10px;padding:1px 4px;cursor:pointer">✕</button></th><th></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:90px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:90px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th><input type="text" oninput="cfOnInput()" placeholder="ค้นหา" style="width:100%;min-width:54px;padding:2px 4px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"></th><th></th></tr></thead>
+            <tbody id="ptTbl"><tr><td colspan="22" class="loading-msg">กำลังโหลด...</td></tr></tbody>
           </table>
         </div>
         <div class="pager">
@@ -1918,7 +1919,7 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('ope
 // ทุกครั้งที่ปล่อยเวอร์ชันใหม่: แก้ APP_VERSION ในไฟล์นี้ และ APP_LATEST_VERSION ใน Code.gs ให้เป็นเลขเดียวกัน
 // รูปแบบ 'YYYY-MM-DD.NN' (เทียบเป็นข้อความได้ — เวอร์ชันใหม่กว่าจะมีค่ามากกว่า)
 // ============================================================
-const APP_VERSION='2026-10-17.83';
+const APP_VERSION='2026-10-17.85';
 let _updateDismissedAt=0,_lastUpdateCheck=0;
 
 async function checkAppUpdate(force=false){
@@ -3127,6 +3128,13 @@ function filterBy(val){
   document.getElementById('ptTblWrap').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
+const CF_GET=[null,null,p=>String(fmtDate(p['Admit (Date)'])==null?'':fmtDate(p['Admit (Date)'])),p=>String(String(p['Admit (Time)']||'').slice(0,5)==null?'':String(p['Admit (Time)']||'').slice(0,5)),p=>String(p['เตียง']==null?'':p['เตียง']),p=>String(p['ชื่อ-สกุล']==null?'':p['ชื่อ-สกุล']),p=>String(p['HN']==null?'':p['HN']),p=>String(p['อายุ']==null?'':p['อายุ']),p=>String(p['U/D']==null?'':p['U/D']),p=>String(p['ยาเดิม']==null?'':p['ยาเดิม']),p=>String(p['Last dose taken (Date)']?fmtDate(p['Last dose taken (Date)'])+' '+String(p['Last dose taken (Time)']||'').slice(0,5):''==null?'':p['Last dose taken (Date)']?fmtDate(p['Last dose taken (Date)'])+' '+String(p['Last dose taken (Time)']||'').slice(0,5):''),p=>String(p['Diagnosis แรกรับ']==null?'':p['Diagnosis แรกรับ']),p=>String(p['แพทย์เจ้าของไข้']==null?'':p['แพทย์เจ้าของไข้']),p=>String(p['ประเภทผู้ป่วย']==null?'':p['ประเภทผู้ป่วย']),p=>String(fmtDate(p['D/C (Date)'])==null?'':fmtDate(p['D/C (Date)'])),p=>String(p['Admit (Date)']?daysBetween(p['Admit (Date)'],p['D/C (Date)']||localToday()):''==null?'':p['Admit (Date)']?daysBetween(p['Admit (Date)'],p['D/C (Date)']||localToday()):''),p=>String(p['เหตุผลจำหน่าย']==null?'':p['เหตุผลจำหน่าย']),p=>String((p['รับยาเดิมก่อน D/C 24 ชม.']||'')+' '+(p['เหตุผลไม่ได้รับยาเดิม']||'')==null?'':(p['รับยาเดิมก่อน D/C 24 ชม.']||'')+' '+(p['เหตุผลไม่ได้รับยาเดิม']||'')),p=>String(p['ผู้บันทึก D/C']==null?'':p['ผู้บันทึก D/C']),p=>String(p['Apache IV Score']==null?'':p['Apache IV Score']),p=>String((()=>{try{return (JSON.parse(p['Pressure Injury']||'[]')||[]).map(e=>e.grade||'').join(', ');}catch(e){return ''}})()==null?'':(()=>{try{return (JSON.parse(p['Pressure Injury']||'[]')||[]).map(e=>e.grade||'').join(', ');}catch(e){return ''}})()),p=>String(p['Falling']==null?'':p['Falling']),p=>String(p['CPR']==='Yes'?'CPR':''==null?'':p['CPR']==='Yes'?'CPR':''),p=>String(p['Unplanned CPR']==null?'':p['Unplanned CPR']),p=>String(p['Unplanned ICU']==null?'':p['Unplanned ICU']),p=>String(p['Re-admit ICU']==null?'':p['Re-admit ICU']),p=>String(p['สถานะ']==null?'':p['สถานะ']),null];
+let _cf=[];
+function cfOnInput(){_cf=[...document.querySelectorAll('#cfRow th')].map(t=>{const i=t.querySelector('input');return i?(i.value||'').trim().toLowerCase():'';});_cfDeb&&clearTimeout(_cfDeb);_cfDeb=setTimeout(applyFilter,200);}
+let _cfDeb=null;
+function cfClear(){document.querySelectorAll('#cfRow input').forEach(i=>i.value='');_cf=[];applyFilter();}
+function cfOk(p){if(!_cf.some(v=>v))return true;for(let i=0;i<CF_GET.length;i++){const v=_cf[i];if(!v||!CF_GET[i])continue;let t='';try{t=CF_GET[i](p).toLowerCase();}catch(e){}if(!t.includes(v))return false;}return true;}
+function cfInit(){const h=document.querySelector('#sec-patients thead tr:first-child');const r=document.getElementById('cfRow');if(!h||!r)return;const top=h.offsetHeight;r.querySelectorAll('th').forEach(t=>t.style.top=top+'px');}
 function applyFilter(){
   const q=(document.getElementById('srch').value||'').toLowerCase();
   const st=document.getElementById('fStatus').value;
@@ -3142,6 +3150,7 @@ function applyFilter(){
     if(st==='female'&&(name.startsWith('นาย')||name.startsWith('เด็กชาย')||name.startsWith('ด.ช.'))) return false;
     {const amin=parseFloat((document.getElementById('fAgeMin')||{}).value),amax=parseFloat((document.getElementById('fAgeMax')||{}).value);
       if(!isNaN(amin)||!isNaN(amax)){const a=parseFloat(p['อายุ']);if(isNaN(a))return false;if(!isNaN(amin)&&a<amin)return false;if(!isNaN(amax)&&a>amax)return false;}}
+    if(!cfOk(p)) return false;
     if(!q) return true;
     const field=document.getElementById('srchField')?.value||'all';
 
@@ -3211,6 +3220,7 @@ const PTX_COLS=[
  {k:'bed',t:'เตียง',f:p=>p['เตียง']},
  {k:'ud',t:'U/D',d:1,f:p=>p['U/D']},
  {k:'med',t:'ยาเดิม',f:p=>p['ยาเดิม']},
+ {k:'lastDose',t:'Last dose taken',f:p=>p['ยาเดิม']==='มี'&&p['Last dose taken (Date)']?fmtDate(p['Last dose taken (Date)'])+' '+String(p['Last dose taken (Time)']||'').slice(0,5):''},
  {k:'medDc',t:'รับยาเดิม 24 ชม.ก่อน D/C',f:p=>(p['รับยาเดิมก่อน D/C 24 ชม.']||'')+(p['เหตุผลไม่ได้รับยาเดิม']?' ('+p['เหตุผลไม่ได้รับยาเดิม']+')':'')},
  {k:'dx',t:'Dx แรกรับ',d:1,f:p=>p['Diagnosis แรกรับ']},
  {k:'dxEnd',t:'Dx สุดท้าย',f:p=>p['Diag สุดท้าย']},
@@ -3291,8 +3301,9 @@ function getRowClass(p){
   return 'row-normal';
 }
 function renderTbl(){
+  try{cfInit();}catch(e){}
   const s=(_curPg-1)*pgSz,e=Math.min(s+pgSz,_filtPts.length),rows=_filtPts.slice(s,e);
-  if(!rows.length){document.getElementById('ptTbl').innerHTML=`<tr><td colspan="22" class="loading-msg">ไม่พบข้อมูล</td></tr>`;document.getElementById('pgInfo').textContent='ไม่พบข้อมูล';return;}
+  if(!rows.length){document.getElementById('ptTbl').innerHTML=`<tr><td colspan="23" class="loading-msg">ไม่พบข้อมูล</td></tr>`;document.getElementById('pgInfo').textContent='ไม่พบข้อมูล';return;}
   const m=parseInt(document.getElementById('fMonth').value),yr=parseInt(document.getElementById('fYear').value);
   
   // คำนวณลำดับปีงบ (ต.ค.-ก.ย.) เริ่ม1ใหม่ทุกต.ค.
@@ -3331,6 +3342,7 @@ function renderTbl(){
       <td>${p['อายุ']||'-'}</td>
       <td style="font-size:10.5px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${String(p['U/D']||'-').substring(0,20)}</td>
       <td style="text-align:center;font-size:11px">${p['ยาเดิม']||'-'}</td>
+      <td style="text-align:center;font-size:10.5px;white-space:nowrap">${p['ยาเดิม']==='มี'&&p['Last dose taken (Date)']?fmtDate(p['Last dose taken (Date)'])+(p['Last dose taken (Time)']?' '+String(p['Last dose taken (Time)']).slice(0,5):''):'-'}</td>
       <td style="font-size:10.5px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer" title="${esc(p['Diagnosis แรกรับ'])}" onclick="alert('${esc(p['Diagnosis แรกรับ']||'-')}')">${String(p['Diagnosis แรกรับ']||'').substring(0,30)||'-'}</td>
       <td style="font-size:10.5px;white-space:nowrap">${p['แพทย์เจ้าของไข้']||'-'}</td>
       <td>${p['ประเภทผู้ป่วย']||'-'}</td>
@@ -3537,6 +3549,10 @@ function buildForm(p){
       </div>
       <div class="fsec"><div class="fsec-title">ยาเดิม <span class="req">*</span> <span style="font-size:10px;color:var(--gray400);font-weight:400">ผู้ป่วยมียาที่ใช้ประจำก่อนมาโรงพยาบาลหรือไม่</span></div>
         <select name="ยาเดิม" onchange="medRefresh()" style="width:100%;max-width:240px"><option value="">-- เลือก --</option><option value="มี" ${p['ยาเดิม']==='มี'?'selected':''}>มี</option><option value="ไม่มี" ${p['ยาเดิม']==='ไม่มี'?'selected':''}>ไม่มี</option></select>
+        <div id="lastDoseBox" style="display:${p['ยาเดิม']==='มี'?'block':'none'};margin-top:8px">
+          <label style="font-size:12px;font-weight:600">Last dose taken (ยาเดิมที่กินครั้งสุดท้าย) <span class="req">*</span></label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">${inp('Last dose taken (Date)','date',p['Last dose taken (Date)']?di(p['Last dose taken (Date)']):'')}${inp('Last dose taken (Time)','time',p['Last dose taken (Time)']||'')}</div>
+        </div>
       </div>
       <div class="fsec"><div class="fsec-title">Consult / การผ่าตัด & แพ้ยา</div><div class="fgrid">
         ${fg('มีแผนกที่ Consult ใช่หรือไม่',`<select name="มีแผนกที่ Consult" style="width:100%" onchange="onConsultToggle()"><option value="">-- เลือก --</option><option value="Yes"${p['มีแผนกที่ Consult']==='Yes'?' selected':''}>Yes</option><option value="No"${p['มีแผนกที่ Consult']==='No'?' selected':''}>No</option></select>`,'','',true)}
@@ -3646,7 +3662,7 @@ ${admSectionHtml(p,'form',false)}`,
   const STANDARD_FIELDS=new Set([
     'id','ชื่อ-สกุล','HN','AN','อายุ','วันเกิด','สิทธิ','Admit (Date)','Admit (Time)',
     'เตียง','การรับ','Ward ที่รับ','ผู้บันทึก Admit','Unplanned ICU','Re-admit ICU',
-    'Diagnosis แรกรับ','แพทย์เจ้าของไข้','ประเภทผู้ป่วย','U/D','ยาเดิม','รับยาเดิมก่อน D/C 24 ชม.','เหตุผลไม่ได้รับยาเดิม','สถานะ',
+    'Diagnosis แรกรับ','แพทย์เจ้าของไข้','ประเภทผู้ป่วย','U/D','ยาเดิม','Last dose taken (Date)','Last dose taken (Time)','รับยาเดิมก่อน D/C 24 ชม.','เหตุผลไม่ได้รับยาเดิม','สถานะ',
     'D/C (Date)','D/C (Time)','Diag สุดท้าย','เหตุผลจำหน่าย','สาเหตุการเสียชีวิต','เหตุผลที่ต้อง Refer','Ward/Hospital',
     'ผู้บันทึก D/C','รวมวันนอน','Ventilator (Name)','Ventilator (Start)','Ventilator (End)',
     'Vent. (day)','A-Line (Start)','A-Line (End)','A-Line (day)','C-Line (Start)',
@@ -3860,6 +3876,7 @@ function medRefresh(){
   const has=g('ยาเดิม')&&g('ยาเดิม').value==='มี',no=g('รับยาเดิมก่อน D/C 24 ชม.')&&g('รับยาเดิมก่อน D/C 24 ชม.').value==='ไม่';
   const w=document.getElementById('medWhyBox');
   const g0=g('ยาเดิม');
+  const ld=document.getElementById('lastDoseBox');if(ld)ld.style.display=(g0&&g0.value==='มี')?'block':'none';
   if(g0&&g0.value==='ไม่มี'&&!g('รับยาเดิมก่อน D/C 24 ชม.').value){g('รับยาเดิมก่อน D/C 24 ชม.').value='ไม่';const r=g('เหตุผลไม่ได้รับยาเดิม');if(r){if(![...r.options].some(o=>o.value==='ไม่มียาเดิม')){r.add(new Option('ไม่มียาเดิม','ไม่มียาเดิม'));}r.value='ไม่มียาเดิม';}}
   const no2=g('รับยาเดิมก่อน D/C 24 ชม.').value==='ไม่';
   if(w)w.style.display=no2?'block':'none';
@@ -4073,7 +4090,7 @@ async function savePatient(){
   const data={};document.querySelectorAll('#modalBd input,#modalBd select,#modalBd textarea').forEach(el=>{if(el.name)data[el.name]=el.value;});
 
   // ── ตรวจปีใน date fields ──────────────────────────────────
-  const DATE_FIELDS=['Admit (Date)','D/C (Date)',
+  const DATE_FIELDS=['Admit (Date)','D/C (Date)','Last dose taken (Date)',
     'Ventilator (Start)','Ventilator (End)',
     'A-Line (Start)','A-Line (End)',
     'C-Line (Start)','C-Line (End.)',
@@ -4103,6 +4120,7 @@ async function savePatient(){
   if(data['การรับ']!=='ยกมา') baseReq['Ward ที่รับ']='Ward ที่รับ';
   if(data['รับยาเดิมก่อน D/C 24 ชม.']!=='ไม่')data['เหตุผลไม่ได้รับยาเดิม']='';
   if(data['CPR']!=='Yes') data['Unplanned CPR']='';
+  if(data['ยาเดิม']!=='มี'){data['Last dose taken (Date)']='';data['Last dose taken (Time)']='';}
   const missing=Object.entries(baseReq).filter(([k])=>!data[k]).map(([,v])=>v);
   // แพทย์เจ้าของไข้ และ SOS Score: บังคับกรอก — ผู้ป่วยใหม่ต้องมีเสมอ ส่วนผู้ป่วยเดิมที่ยังไม่เคยมีค่านี้ (บันทึกก่อนมีการบังคับ)
   // จะไม่ถูกบล็อกตอนแก้อย่างอื่น (เช่น D/C) แต่ถ้าเดิมมีค่าอยู่แล้วจะลบทิ้งให้ว่างไม่ได้
@@ -4110,6 +4128,7 @@ async function savePatient(){
   [['แพทย์เจ้าของไข้','แพทย์เจ้าของไข้'],['ยาเดิม','ยาเดิม (มี/ไม่มี)']].forEach(([k,label])=>{
     if(!data[k]&&(!editPtId||String(origP[k]||'').trim()!==''))missing.push(label);
   });
+  if(data['ยาเดิม']==='มี'&&(!editPtId||String(origP['ยาเดิม']||'').trim()!==''||String(origP['Last dose taken (Date)']||'').trim()!=='')&&(!data['Last dose taken (Date)']||!data['Last dose taken (Time)']))missing.push('Last dose taken (วันที่และเวลา)');
   if(missing.length){toast('กรุณากรอก: '+missing.join(', '),true);return;}
   // ── Consult: ต้องตอบว่ามีแผนกที่ Consult หรือไม่ (ผู้ป่วยใหม่ หรือเมื่อมีการแก้ส่วนนี้) ถ้า Yes ต้องเลือกแผนกและแพทย์ให้ครบทุกแถว ──
   if(!editPtId||_consultDirty){

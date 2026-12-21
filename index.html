@@ -925,8 +925,8 @@ textarea.kx-in{overflow:hidden}
           <table>
             <thead><tr>
               <th>#</th><th>ลำดับปี</th><th>Admit</th><th>เวลา</th><th>เตียง</th><th>ชื่อ-สกุล</th><th>HN</th>
-              <th>อายุ</th><th>U/D</th><th>Dx แรกรับ</th><th>แพทย์</th><th>ประเภท</th>
-              <th>D/C</th><th>วันนอน</th><th>เหตุผล DC</th><th>ผู้บันทึก D/C</th><th>Apache IV</th><th>Bedsore</th><th>Falling</th><th>CPR</th><th>สถานะ</th><th>จัดการ</th>
+              <th>อายุ</th><th>U/D</th><th>ยาเดิม</th><th>Dx แรกรับ</th><th>แพทย์</th><th>ประเภท</th>
+              <th>D/C</th><th>วันนอน</th><th>เหตุผล DC</th><th>รับยาเดิม 24 ชม.</th><th>ผู้บันทึก D/C</th><th>Apache IV</th><th>Bedsore</th><th>Falling</th><th>CPR</th><th>สถานะ</th><th>จัดการ</th>
             </tr></thead>
             <tbody id="ptTbl"><tr><td colspan="18" class="loading-msg">กำลังโหลด...</td></tr></tbody>
           </table>
@@ -1918,7 +1918,7 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('ope
 // ทุกครั้งที่ปล่อยเวอร์ชันใหม่: แก้ APP_VERSION ในไฟล์นี้ และ APP_LATEST_VERSION ใน Code.gs ให้เป็นเลขเดียวกัน
 // รูปแบบ 'YYYY-MM-DD.NN' (เทียบเป็นข้อความได้ — เวอร์ชันใหม่กว่าจะมีค่ามากกว่า)
 // ============================================================
-const APP_VERSION='2026-10-17.79';
+const APP_VERSION='2026-10-17.80';
 let _updateDismissedAt=0,_lastUpdateCheck=0;
 
 async function checkAppUpdate(force=false){
@@ -2195,7 +2195,7 @@ function dcMatch(val, type){
   return false;
 }
 const TOTAL_BEDS=14;
-const OPTS_LABELS={causeOfDeath:'💀 สาเหตุการเสียชีวิต',referReason:'🚑 เหตุผลที่ต้อง Refer',beds:'🛏️ เตียง ICU',doctors:'👨‍⚕️ แพทย์เจ้าของไข้',ventilatorMode:'🌬️ การหายใจ',ventilator:'🫁 ชนิด Ventilator',rights:'💳 สิทธิ์การรักษา',patientType:'🏷️ ประเภทผู้ป่วย',consultDept:'🩺 แผนกที่ Consult',kardexDeviceRules:'⏰ Kardex: เกณฑ์อุปกรณ์ที่หน่วยกำหนด — รูปแบบ ชื่อ|remind แพทย์(วัน)|ครบกำหนด(วัน)|ทำอะไร (เว้นว่าง = ไม่มีเกณฑ์)',drugAllergy:'💊 แพ้ยา',surgeryType:'🔪 ชนิดการผ่าตัด',diagnosis:'🔬 Diagnosis (Dx)',recorderAdmit:'📝 ผู้บันทึก Admit',recorderDC:'📝 ผู้บันทึก D/C',incharge:'👩‍⚕️ รายชื่อ In Charge',udOptions:'📋 U/D (โรคประจำตัว)',specimenType:'🧪 ชนิดสิ่งส่งตรวจ',pathogenType:'🦠 ชนิดของเชื้อที่พบ',haOptions:'💊 ยา High Alert Drug (ใช้เป็นตัวเลือก ยา HD)',specificRisk:'⚠️ Kardex: Specific clinical risk',commonRisk:'⚠️ Kardex: Common clinical risk',icuProcedure:'🛠️ Kardex: หัตถการใน ICU'};
+const OPTS_LABELS={medNotGiven:'💊 เหตุผลไม่ได้รับยาเดิมก่อน D/C',causeOfDeath:'💀 สาเหตุการเสียชีวิต',referReason:'🚑 เหตุผลที่ต้อง Refer',beds:'🛏️ เตียง ICU',doctors:'👨‍⚕️ แพทย์เจ้าของไข้',ventilatorMode:'🌬️ การหายใจ',ventilator:'🫁 ชนิด Ventilator',rights:'💳 สิทธิ์การรักษา',patientType:'🏷️ ประเภทผู้ป่วย',consultDept:'🩺 แผนกที่ Consult',kardexDeviceRules:'⏰ Kardex: เกณฑ์อุปกรณ์ที่หน่วยกำหนด — รูปแบบ ชื่อ|remind แพทย์(วัน)|ครบกำหนด(วัน)|ทำอะไร (เว้นว่าง = ไม่มีเกณฑ์)',drugAllergy:'💊 แพ้ยา',surgeryType:'🔪 ชนิดการผ่าตัด',diagnosis:'🔬 Diagnosis (Dx)',recorderAdmit:'📝 ผู้บันทึก Admit',recorderDC:'📝 ผู้บันทึก D/C',incharge:'👩‍⚕️ รายชื่อ In Charge',udOptions:'📋 U/D (โรคประจำตัว)',specimenType:'🧪 ชนิดสิ่งส่งตรวจ',pathogenType:'🦠 ชนิดของเชื้อที่พบ',haOptions:'💊 ยา High Alert Drug (ใช้เป็นตัวเลือก ยา HD)',specificRisk:'⚠️ Kardex: Specific clinical risk',commonRisk:'⚠️ Kardex: Common clinical risk',icuProcedure:'🛠️ Kardex: หัตถการใน ICU'};
 const MODAL_TABS=[{id:'tab-admit',label:'📋 ข้อมูลรับ'},{id:'tab-ic',label:'🫁 IC / Ventilator'},{id:'tab-assess',label:'📊 การประเมิน'},{id:'tab-infection',label:'🦠 การติดเชื้อ'},{id:'tab-dc',label:'🚪 ข้อมูล D/C'}];
 
 let currentUser=null,_opts={},_pts=[],_filtPts=[],_curPg=1;
@@ -2271,7 +2271,7 @@ function setupYears(){
 }
 
 async function loadOpts(){try{_opts=await api('getOpts');}catch(e){_opts=defaultOpts();}}
-function defaultOpts(){return{causeOfDeath:['Septic shock','Respiratory failure','Cardiac arrest','MODS','Hemorrhagic shock','Neurological death','อื่นๆ'],referReason:['ขาดแคลนอุปกรณ์','ต้องการผู้เชี่ยวชาญเฉพาะทาง','ผู้ป่วยขอย้าย','ขาดเตียง ICU','อื่นๆ'],ward:['อายุรกรรม','ศัลยกรรม','กุมารเวช','สูตินรีเวช','ห้องผ่าตัด','ER','อื่นๆ'],beds:['ICU1','ICU2','ICU3','ICU4','ICU5','ICU6','ICU7','ICU8','ICU9','ICU10','ICU11','ICU12','ICU13','ICU14'],doctors:['พญ.ชัญญา มุกดารัศมี','พญ.วรรณกานต์ พัฒนโกวิท','พญ.ธมน เนียมรัตน์','พญ.จักรปาณี ตั้งสินมั่นคง','นพ.พิทวัส จินดาอิสรชัยกุล','พญ.กชมน ภู่เจริญ','นพ.ภาณุศักดิ์ หล่อตระกูลกูล','พญ.ชุตินันท์ สุปราณี','พญ.กัญญารัตน์ เลิศวาจาจา','นพ.จักรพงษ์ เทศพิทักษ์','นพ.สรวิชญ์ พุฒินาถ','นพ.วรสิทธิ์ ชัยมงคลานนท์','นพ.ภาณุพงศ์ นาคช่วย','นพ.นพเกียรติ อัครนพหงส์','นพ.เนติกรณ์ ผิวทอง','พญ.มนวดี ไชยกุล','พญ.นพวรรณ ฐิติวรการ','นพ.ภาวัฒน์ ไล่เจริญ','นพ.กรณ์ธรรม อู่ไพบูลย์สิน','นพ.กุลวิทย์ อโนทัยสถาพร','นพ.พงศกร กาญจนา','พญ.นริศรา สัณห์พานิชกิจ','นพ.วุฒิพงศ์ วิไลวรางกุล','นพ.ไพบูลย์ แสงยืยยงพิพัฒน์','พญ.ศศิพิมพ์ วรรณรัตน์','นพ.พุทธพงษ์ โฆษิตศุภกุล','พญ.วนพัชร์ ยิ้มซ้าย','นพ.มนัสนันท์ กนกทิพย์นารา','พญ.ณัฐสุดา พันธ์บุญมี','นพ.นัฐพงศ์ เด็นมะเส','พญ.นุสรา ยุทธสมภพ'],ventilatorMode:['Ventilator','HFNC','Canular','Room air','Bipap','T-piece'],ventilator:['840/2','840/3','840/4','840/5','840/6','840/7','840/8','840/9','840/10','840/11','840/12','840/13','840/14','840/15','840/22','Nihon/1','Nihon/2','Bella/1','Bella/2','Vela','Hamilton','HFNC','Canular'],rights:['กำนันผู้ใหญ่บ้านนอกเขต','UC นอกเขต','ประกันสังคม','จ่ายตรง','พ.ร.บ.ฉุกเฉิน','ผู้สูงอายุนอกเขต','ผู้สูงอายุในเขต','ผู้พิการนอกเขต','ผู้พิการในเขต','พรบ.ผู้ประสบภัยจากรถ','UC ต่างจังหวัด','บุคคลในครอบครัว อสม ในเขต','บุคคลในครอบครัว อสม นอกเขต','ชำระเงิน','ผู้มีรายได้น้อยในเขต','ต่างด้าว','สวัสดิการข้าราชการส่วนท้องถิ่น','ผู้มีรายได้น้อยนอกเขต','ภิกษุ นอกเขต','ใช้สิทธิเบิกหน่วยงานต้นสังกัด','บัตรสุขภาพ ผสส.อสม.ในเขต','ประกันสังคมโรงพยาบาลสตูล','ทหารผ่านศึก'],specificRisk:['Increased ICP','Seizure','Arrhythmia','Bleeding','Difficult airway','Aspiration','Hypoglycemia','Electrolyte imbalance','Septic shock','ARDS / Respiratory failure','AKI','DVT / PE','GI bleeding','DKA','Delirium'],commonRisk:['Fall','Pressure injury','Medication error','Unplanned extubation','Aspiration','Infection (VAP/CAUTI/CLABSI)','Phlebitis','ถอดสาย/อุปกรณ์เอง','Malnutrition'],icuProcedure:['Endotracheal intubation','Re-intubation','Tracheostomy','Bronchoscopy','CRRT / HD','Plasmapheresis','CPR','Cardioversion / Defibrillation','Temporary pacemaker','EVD','Lumbar puncture','Thoracentesis','Paracentesis','PEG','Prone positioning','ECMO','Therapeutic hypothermia (TTM)','Blood transfusion','อื่นๆ'],haOptions:['Adrenaline','Adenosine','Dopamine','Dobutamine','NorE (Norepinephrine)','Amiodarone','Chloral hydrate syrup','Digoxin','Esmolol','Magnesium sulfate','Midazolam','Fentanyl','Morphine','Pethidine','Phenytoin inj (Dilantin)','KCL/K2HPO4','Warfarin tab','Alteplase inj','SK inj (Streptokinase)','Nicardipine','Nitroglycerine','Regular insulin','NPH insulin','Insulin glargine','3% NaCl inj.','10% MgSO4 inj.','Clozapine tablet'],patientType:['MED','SURG','Neuro Surg.','Ortho','OB','Gyne','PEDS','Maxillo','ENT','Plastic','Trauma','ER'],consultDept:['MED','SURG','Neuro Surg.','Ortho','OB','Gyne','PEDS','Maxillo','ENT','Plastic','Trauma','ER','GI'],consultDoctors:[],kardexDeviceRules:['Ventilator|||','A-Line|||','C-Line|||','IV||4|เปลี่ยนเส้น','F/C|3|14|off','ICD|||','DL for HD|||'],drugAllergy:['ไม่มี','Penicillin','Sulfa','NSAIDs','Contrast'],surgeryType:['ไม่ได้ผ่าตัด','Craniotomy','Craniectomy','VP Shunt','EVD Insertion','Laparotomy','Appendectomy','Cholecystectomy','Hernia repair','Fracture fixation','Amputation','Tracheostomy','CABG','Valve replacement','Hysterectomy','C-Section','Splenectomy','Bowel resection','Debridement','Wound closure'],diagnosis:['Sepsis','Septic shock','Pneumonia','ARDS','CHF','CVA','DKA','CKD','Trauma','Post-op','Respiratory failure','Stroke','ICH','TBI','SAH','SDH','Meningitis','Encephalitis','Seizure','NSTEMI','STEMI','AF','PE','DVT','UGIB','LGIB','Pancreatitis','Cirrhosis','AKI','Peritonitis','Burn','Polytrauma','Eclampsia','PPH','Ectopic pregnancy','Hypertensive emergency','Thyroid storm','Hypoglycemia','Rhabdomyolysis','Cardiac arrest','Cardiogenic shock','Hypovolemic shock','Hemorrhagic shock','Anaphylaxis','Obstructive shock','Drowning','Snake bite','Drug overdose','Hanging'],recorderAdmit:['พว.รัศมี','พว.สุมณฑา','พว.ฮาบีด๊ะ','พว.เพ็ญทิพย์','พว.อุไรรัตน์','พว.อุรุณโรจน์','พว.ฟาดีละฮ์','พว.รอหนา','พว.สิริลักษณ์','พว.รูวัยดา','พว.สุรัสวดี','พว.อารียา','พว.ราโมนา','พว.อารีนา','พว.ฮูดีญา','พว.นติยา','พว.กิ่งกาญจน์','พว.นาดียา','พว.มุซิรา','พว.พิมพ์มาดา','พว.จันทร์จิรา','พว.จิราลักษณ์','พว.สุรัยยา','พว.นุสรีน','พว.ตัซนีม'],
+function defaultOpts(){return{medNotGiven:['D/C ก่อน','แพทย์ Hold ยาไว้','ไม่ได้ตามยาเดิมแรกรับ'],causeOfDeath:['Septic shock','Respiratory failure','Cardiac arrest','MODS','Hemorrhagic shock','Neurological death','อื่นๆ'],referReason:['ขาดแคลนอุปกรณ์','ต้องการผู้เชี่ยวชาญเฉพาะทาง','ผู้ป่วยขอย้าย','ขาดเตียง ICU','อื่นๆ'],ward:['อายุรกรรม','ศัลยกรรม','กุมารเวช','สูตินรีเวช','ห้องผ่าตัด','ER','อื่นๆ'],beds:['ICU1','ICU2','ICU3','ICU4','ICU5','ICU6','ICU7','ICU8','ICU9','ICU10','ICU11','ICU12','ICU13','ICU14'],doctors:['พญ.ชัญญา มุกดารัศมี','พญ.วรรณกานต์ พัฒนโกวิท','พญ.ธมน เนียมรัตน์','พญ.จักรปาณี ตั้งสินมั่นคง','นพ.พิทวัส จินดาอิสรชัยกุล','พญ.กชมน ภู่เจริญ','นพ.ภาณุศักดิ์ หล่อตระกูลกูล','พญ.ชุตินันท์ สุปราณี','พญ.กัญญารัตน์ เลิศวาจาจา','นพ.จักรพงษ์ เทศพิทักษ์','นพ.สรวิชญ์ พุฒินาถ','นพ.วรสิทธิ์ ชัยมงคลานนท์','นพ.ภาณุพงศ์ นาคช่วย','นพ.นพเกียรติ อัครนพหงส์','นพ.เนติกรณ์ ผิวทอง','พญ.มนวดี ไชยกุล','พญ.นพวรรณ ฐิติวรการ','นพ.ภาวัฒน์ ไล่เจริญ','นพ.กรณ์ธรรม อู่ไพบูลย์สิน','นพ.กุลวิทย์ อโนทัยสถาพร','นพ.พงศกร กาญจนา','พญ.นริศรา สัณห์พานิชกิจ','นพ.วุฒิพงศ์ วิไลวรางกุล','นพ.ไพบูลย์ แสงยืยยงพิพัฒน์','พญ.ศศิพิมพ์ วรรณรัตน์','นพ.พุทธพงษ์ โฆษิตศุภกุล','พญ.วนพัชร์ ยิ้มซ้าย','นพ.มนัสนันท์ กนกทิพย์นารา','พญ.ณัฐสุดา พันธ์บุญมี','นพ.นัฐพงศ์ เด็นมะเส','พญ.นุสรา ยุทธสมภพ'],ventilatorMode:['Ventilator','HFNC','Canular','Room air','Bipap','T-piece'],ventilator:['840/2','840/3','840/4','840/5','840/6','840/7','840/8','840/9','840/10','840/11','840/12','840/13','840/14','840/15','840/22','Nihon/1','Nihon/2','Bella/1','Bella/2','Vela','Hamilton','HFNC','Canular'],rights:['กำนันผู้ใหญ่บ้านนอกเขต','UC นอกเขต','ประกันสังคม','จ่ายตรง','พ.ร.บ.ฉุกเฉิน','ผู้สูงอายุนอกเขต','ผู้สูงอายุในเขต','ผู้พิการนอกเขต','ผู้พิการในเขต','พรบ.ผู้ประสบภัยจากรถ','UC ต่างจังหวัด','บุคคลในครอบครัว อสม ในเขต','บุคคลในครอบครัว อสม นอกเขต','ชำระเงิน','ผู้มีรายได้น้อยในเขต','ต่างด้าว','สวัสดิการข้าราชการส่วนท้องถิ่น','ผู้มีรายได้น้อยนอกเขต','ภิกษุ นอกเขต','ใช้สิทธิเบิกหน่วยงานต้นสังกัด','บัตรสุขภาพ ผสส.อสม.ในเขต','ประกันสังคมโรงพยาบาลสตูล','ทหารผ่านศึก'],specificRisk:['Increased ICP','Seizure','Arrhythmia','Bleeding','Difficult airway','Aspiration','Hypoglycemia','Electrolyte imbalance','Septic shock','ARDS / Respiratory failure','AKI','DVT / PE','GI bleeding','DKA','Delirium'],commonRisk:['Fall','Pressure injury','Medication error','Unplanned extubation','Aspiration','Infection (VAP/CAUTI/CLABSI)','Phlebitis','ถอดสาย/อุปกรณ์เอง','Malnutrition'],icuProcedure:['Endotracheal intubation','Re-intubation','Tracheostomy','Bronchoscopy','CRRT / HD','Plasmapheresis','CPR','Cardioversion / Defibrillation','Temporary pacemaker','EVD','Lumbar puncture','Thoracentesis','Paracentesis','PEG','Prone positioning','ECMO','Therapeutic hypothermia (TTM)','Blood transfusion','อื่นๆ'],haOptions:['Adrenaline','Adenosine','Dopamine','Dobutamine','NorE (Norepinephrine)','Amiodarone','Chloral hydrate syrup','Digoxin','Esmolol','Magnesium sulfate','Midazolam','Fentanyl','Morphine','Pethidine','Phenytoin inj (Dilantin)','KCL/K2HPO4','Warfarin tab','Alteplase inj','SK inj (Streptokinase)','Nicardipine','Nitroglycerine','Regular insulin','NPH insulin','Insulin glargine','3% NaCl inj.','10% MgSO4 inj.','Clozapine tablet'],patientType:['MED','SURG','Neuro Surg.','Ortho','OB','Gyne','PEDS','Maxillo','ENT','Plastic','Trauma','ER'],consultDept:['MED','SURG','Neuro Surg.','Ortho','OB','Gyne','PEDS','Maxillo','ENT','Plastic','Trauma','ER','GI'],consultDoctors:[],kardexDeviceRules:['Ventilator|||','A-Line|||','C-Line|||','IV||4|เปลี่ยนเส้น','F/C|3|14|off','ICD|||','DL for HD|||'],drugAllergy:['ไม่มี','Penicillin','Sulfa','NSAIDs','Contrast'],surgeryType:['ไม่ได้ผ่าตัด','Craniotomy','Craniectomy','VP Shunt','EVD Insertion','Laparotomy','Appendectomy','Cholecystectomy','Hernia repair','Fracture fixation','Amputation','Tracheostomy','CABG','Valve replacement','Hysterectomy','C-Section','Splenectomy','Bowel resection','Debridement','Wound closure'],diagnosis:['Sepsis','Septic shock','Pneumonia','ARDS','CHF','CVA','DKA','CKD','Trauma','Post-op','Respiratory failure','Stroke','ICH','TBI','SAH','SDH','Meningitis','Encephalitis','Seizure','NSTEMI','STEMI','AF','PE','DVT','UGIB','LGIB','Pancreatitis','Cirrhosis','AKI','Peritonitis','Burn','Polytrauma','Eclampsia','PPH','Ectopic pregnancy','Hypertensive emergency','Thyroid storm','Hypoglycemia','Rhabdomyolysis','Cardiac arrest','Cardiogenic shock','Hypovolemic shock','Hemorrhagic shock','Anaphylaxis','Obstructive shock','Drowning','Snake bite','Drug overdose','Hanging'],recorderAdmit:['พว.รัศมี','พว.สุมณฑา','พว.ฮาบีด๊ะ','พว.เพ็ญทิพย์','พว.อุไรรัตน์','พว.อุรุณโรจน์','พว.ฟาดีละฮ์','พว.รอหนา','พว.สิริลักษณ์','พว.รูวัยดา','พว.สุรัสวดี','พว.อารียา','พว.ราโมนา','พว.อารีนา','พว.ฮูดีญา','พว.นติยา','พว.กิ่งกาญจน์','พว.นาดียา','พว.มุซิรา','พว.พิมพ์มาดา','พว.จันทร์จิรา','พว.จิราลักษณ์','พว.สุรัยยา','พว.นุสรีน','พว.ตัซนีม'],
 incharge:['พว.รัศมี','พว.สุมณฑา','พว.ฮาบีด๊ะ','พว.เพ็ญทิพย์','พว.อุไรรัตน์','พว.อุรุณโรจน์','พว.ฟาดีละฮ์','พว.รอหนา','พว.สิริลักษณ์','พว.รูวัยดา','พว.สุรัสวดี','พว.อารียา','พว.ราโมนา','พว.อารีนา','พว.ฮูดีญา','พว.นติยา','พว.กิ่งกาญจน์','พว.นาดียา','พว.มุซิรา','พว.พิมพ์มาดา','พว.จันทร์จิรา','พว.จิราลักษณ์','พว.สุรัยยา','พว.นุสรีน','พว.ตัซนีม'],recorderDC:['พว.รัศมี','พว.สุมณฑา','พว.ฮาบีด๊ะ','พว.เพ็ญทิพย์','พว.อุไรรัตน์','พว.อุรุณโรจน์','พว.ฟาดีละฮ์','พว.รอหนา','พว.สิริลักษณ์','พว.รูวัยดา','พว.สุรัสวดี','พว.อารียา','พว.ราโมนา','พว.อารีนา','พว.ฮูดีญา','พว.นติยา','พว.กิ่งกาญจน์','พว.นาดียา','พว.มุซิรา','พว.พิมพ์มาดา','พว.จันทร์จิรา','พว.จิราลักษณ์','พว.สุรัยยา','พว.นุสรีน','พว.ตัซนีม'],udOptions:['ไม่มี','ปฏิเสธ','HT','IHD','MI','CHF','VHD','AF','VT','SVT','CAD','DLP','CVA','TIA','Stroke','NSTEMI','STEMI','LBBB','MR','MS','DCM','TVD','Old MI','VSD','HFpEF','HFrEF','ICM','Asthma','COPD','Pulmonary tuberculosis','OSA','old TB','Pulmonary fibrosis','DM','Hypothyroid','Hyperthyroid','CKD','ESRD','Obesity','Gout','ภูมิแพ้','Urolithiasis','BPH','Cirrhosis','Chronic Hep B','Chronic Hep C','HCV','PUD','Cholelithiasis','HCC','GERD','Epilepsy','Parkinson','MG','Dementia','Alzheimer','CVST','Anemia','Leukemia','Thrombocytopenia','Lymphoma','HIV','AIDS','SLE','RA','Autoimmune','Pancytopenia','Thalassemia','OA','Rheumatoid arthritis','Osteoporosis','Degenerative spine','MDD','Anxiety','Bipolar','Schizophrenia','Old CVA','Trauma','CA thyroid','ESRD on CAPD','ESRD on AVF','CA cecum','CA lung','CA Breast','CA colon','CA cervix','CA Floor of mouth','CA Sigmoid','CA esophagus','CA Prostate','CA Liver','brain tumor','ITP','AVM','Glaucoma','TB lung','AAA','APS','CBD Stone','Nephrotic syndrome','Thyroid mass'],specimenType:['Sputum Culture','Pus Culture','Hemoculture ขวด 1','Hemoculture ขวด 2','Hemoculture x 2','Pleural fluid Culture','Urine Culture','Stool Culture','BAL Culture','CSF Culture','Wound Culture','Tracheal aspirate Culture'],pathogenType:['A.baum CRAB_PXDR','A.baum CRE_PXDR','A.baum MDR','E.Coli MDR','K.P. CRE_PXDR','K.P. CRAB_PXDR','K.P. MDR','Pseudomonas a. CRAB_PXDR','Pseudomonas a. CRE_PXDR','Pseudomonas a. MDR','Proteus species CRE_PXDR','MRSA','MSSA','VRE','Candida species','Klebsiella pneumoniae','Escherichia coli','Staphylococcus aureus','Streptococcus pneumoniae']};}
 function o(k){return(_opts[k]||defaultOpts()[k]||[]);}
 
@@ -3210,6 +3210,8 @@ const PTX_COLS=[
  {k:'sex',t:'เพศ',f:PTX_SEX},
  {k:'bed',t:'เตียง',f:p=>p['เตียง']},
  {k:'ud',t:'U/D',d:1,f:p=>p['U/D']},
+ {k:'med',t:'ยาเดิม',f:p=>p['ยาเดิม']},
+ {k:'medDc',t:'รับยาเดิม 24 ชม.ก่อน D/C',f:p=>p['ยาเดิม']==='มี'?((p['รับยาเดิมก่อน D/C 24 ชม.']||'')+(p['เหตุผลไม่ได้รับยาเดิม']?' ('+p['เหตุผลไม่ได้รับยาเดิม']+')':'')):''},
  {k:'dx',t:'Dx แรกรับ',d:1,f:p=>p['Diagnosis แรกรับ']},
  {k:'dxEnd',t:'Dx สุดท้าย',f:p=>p['Diag สุดท้าย']},
  {k:'adm',t:'วันที่ Admit',d:1,f:p=>fmtDate(p['Admit (Date)'])},
@@ -3325,12 +3327,14 @@ function renderTbl(){
       <td style="color:#00897b;font-weight:500">${p['HN']||'-'}</td>
       <td>${p['อายุ']||'-'}</td>
       <td style="font-size:10.5px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${String(p['U/D']||'-').substring(0,20)}</td>
+      <td style="text-align:center;font-size:11px">${p['ยาเดิม']||'-'}</td>
       <td style="font-size:10.5px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer" title="${esc(p['Diagnosis แรกรับ'])}" onclick="alert('${esc(p['Diagnosis แรกรับ']||'-')}')">${String(p['Diagnosis แรกรับ']||'').substring(0,30)||'-'}</td>
       <td style="font-size:10.5px;white-space:nowrap">${p['แพทย์เจ้าของไข้']||'-'}</td>
       <td>${p['ประเภทผู้ป่วย']||'-'}</td>
       <td style="white-space:nowrap">${fmtDate(p['D/C (Date)'])||'-'}</td>
       <td style="text-align:center">${(()=>{if(!p['Admit (Date)'])return '-';const dc=p['D/C (Date)']||new Date().toISOString().split('T')[0];return daysBetween(p['Admit (Date)'],dc);})()}</td>
       <td>${dc?`<span class="${dcC}" style="font-size:10.5px">${dc}</span>`:'-'}</td>
+      <td style="font-size:10.5px;text-align:center">${(()=>{if(p['ยาเดิม']!=='มี')return '-';const v=p['รับยาเดิมก่อน D/C 24 ชม.'];if(!v)return '<span style="color:#9ca3af">รอ</span>';return v==='ใช่'?'<span style="color:#2e7d32;font-weight:700">ใช่</span>':'<span style="color:#c62828;font-weight:700" title="'+esc(p['เหตุผลไม่ได้รับยาเดิม']||'')+'">ไม่</span>'+(p['เหตุผลไม่ได้รับยาเดิม']?'<div style="font-size:9.5px;color:#6b7280;white-space:normal;max-width:110px">'+esc(p['เหตุผลไม่ได้รับยาเดิม'])+'</div>':'');})()}</td>
       <td style="font-size:10.5px;white-space:nowrap">${p['ผู้บันทึก D/C']||'-'}</td>
       <td style="text-align:center;font-weight:700;color:#c62828">${p['Apache IV Score']||'-'}</td>
       <td style="text-align:center;font-size:10px">${(()=>{try{const ev=JSON.parse(p['Pressure Injury']||'[]');return ev.length?ev.map(e=>e.grade||'').join(', '):'-';}catch(e){return '-';}})()}</td>
@@ -3525,6 +3529,9 @@ function buildForm(p){
       <div class="fsec"><div class="fsec-title">โรคประจำตัว (U/D) <span class="req">*</span> <span style="font-size:10px;color:var(--gray400);font-weight:400">เลือกได้หลายตัว (ถ้าไม่มีให้เลือก "ไม่มี")</span></div>
         ${multiSel('U/D',o('udOptions'),p['U/D'],'udOptions')}
       </div>
+      <div class="fsec"><div class="fsec-title">ยาเดิม <span class="req">*</span> <span style="font-size:10px;color:var(--gray400);font-weight:400">ผู้ป่วยมียาที่ใช้ประจำก่อนมาโรงพยาบาลหรือไม่</span></div>
+        <select name="ยาเดิม" onchange="medRefresh()" style="width:100%;max-width:240px"><option value="">-- เลือก --</option><option value="มี" ${p['ยาเดิม']==='มี'?'selected':''}>มี</option><option value="ไม่มี" ${p['ยาเดิม']==='ไม่มี'?'selected':''}>ไม่มี</option></select>
+      </div>
       <div class="fsec"><div class="fsec-title">Consult / การผ่าตัด & แพ้ยา</div><div class="fgrid">
         ${fg('มีแผนกที่ Consult ใช่หรือไม่',`<select name="มีแผนกที่ Consult" style="width:100%" onchange="onConsultToggle()"><option value="">-- เลือก --</option><option value="Yes"${p['มีแผนกที่ Consult']==='Yes'?' selected':''}>Yes</option><option value="No"${p['มีแผนกที่ Consult']==='No'?' selected':''}>No</option></select>`,'','',true)}
         <div class="fg full" id="consultWrap" style="display:none"><label>แผนกที่ Consult และแพทย์ที่ Consult <span class="req"> *</span> <span class="auto-badge">เพิ่มได้หลายแผนก</span></label>
@@ -3556,6 +3563,14 @@ function buildForm(p){
         <div id="referReasonBox" class="fg" style="display:${p['เหตุผลจำหน่าย']==='Refer'?'block':'none'}">
           <label>เหตุผลที่ต้อง Refer <span style="color:red">*</span></label>
           ${searchSelAdd('เหตุผลที่ต้อง Refer',o('referReason'),'referReason',p['เหตุผลที่ต้อง Refer']||'')}
+        </div>
+        <div id="medDcBox" class="fg full" style="display:${p['ยาเดิม']==='มี'?'block':'none'}">
+          <label>ได้รับยาเดิมภายใน 24 ชม. ก่อน D/C <span class="req">*</span> <span class="auto-badge">เฉพาะผู้ป่วยที่มียาเดิม</span></label>
+          <select name="รับยาเดิมก่อน D/C 24 ชม." onchange="medRefresh()" style="width:100%;max-width:240px"><option value="">-- เลือก --</option><option value="ใช่" ${p['รับยาเดิมก่อน D/C 24 ชม.']==='ใช่'?'selected':''}>ใช่</option><option value="ไม่" ${p['รับยาเดิมก่อน D/C 24 ชม.']==='ไม่'?'selected':''}>ไม่</option></select>
+          <div id="medWhyBox" style="display:${p['รับยาเดิมก่อน D/C 24 ชม.']==='ไม่'?'block':'none'};margin-top:6px">
+            <label>เพราะ <span class="req">*</span></label>
+            ${sel('เหตุผลไม่ได้รับยาเดิม',o('medNotGiven'),p['เหตุผลไม่ได้รับยาเดิม'],'medNotGiven')}
+          </div>
         </div>
         ${fg('Ward/Hospital จำหน่าย',sel('Ward/Hospital',DC_WARD,p['Ward/Hospital']))}
         ${fg('ผู้บันทึก D/C',sel('ผู้บันทึก D/C',o('recorderDC'),p['ผู้บันทึก D/C'],'recorderDC'))}
@@ -3623,7 +3638,7 @@ ${admSectionHtml(p,'form',false)}`,
   const STANDARD_FIELDS=new Set([
     'id','ชื่อ-สกุล','HN','AN','อายุ','วันเกิด','สิทธิ','Admit (Date)','Admit (Time)',
     'เตียง','การรับ','Ward ที่รับ','ผู้บันทึก Admit','Unplanned ICU','Re-admit ICU',
-    'Diagnosis แรกรับ','แพทย์เจ้าของไข้','ประเภทผู้ป่วย','U/D','สถานะ',
+    'Diagnosis แรกรับ','แพทย์เจ้าของไข้','ประเภทผู้ป่วย','U/D','ยาเดิม','รับยาเดิมก่อน D/C 24 ชม.','เหตุผลไม่ได้รับยาเดิม','สถานะ',
     'D/C (Date)','D/C (Time)','Diag สุดท้าย','เหตุผลจำหน่าย','สาเหตุการเสียชีวิต','เหตุผลที่ต้อง Refer','Ward/Hospital',
     'ผู้บันทึก D/C','รวมวันนอน','Ventilator (Name)','Ventilator (Start)','Ventilator (End)',
     'Vent. (day)','A-Line (Start)','A-Line (End)','A-Line (day)','C-Line (Start)',
@@ -3830,6 +3845,12 @@ function initDcAutoStatus(){
   _dcAutoSet=false;
   const d=document.querySelector('#modalBd [name="D/C (Date)"]');
   if(d)d.addEventListener('change',onDcDateChange);
+}
+function medRefresh(){
+  const g=n=>document.querySelector('#ptModal [name="'+n+'"]');
+  const has=g('ยาเดิม')&&g('ยาเดิม').value==='มี',no=g('รับยาเดิมก่อน D/C 24 ชม.')&&g('รับยาเดิมก่อน D/C 24 ชม.').value==='ไม่';
+  const b=document.getElementById('medDcBox'),w=document.getElementById('medWhyBox');
+  if(b)b.style.display=has?'block':'none';if(w)w.style.display=(has&&no)?'block':'none';
 }
 function onStatusChange(val){const isDC=val==='จำหน่ายแล้ว';const n=document.getElementById('dcRequireNote');if(n)n.style.display=isDC?'block':'none';}
 
@@ -4068,11 +4089,13 @@ async function savePatient(){
 
   const baseReq={'ชื่อ-สกุล':'ชื่อ-สกุล','HN':'HN','อายุ':'อายุ','สิทธิ':'สิทธิ์','Admit (Date)':'วันที่ Admit','Admit (Time)':'เวลา Admit','เตียง':'เตียง','การรับ':'ประเภทการรับ','ผู้บันทึก Admit':'ผู้บันทึก Admit','Unplanned ICU':'Unplanned ICU','Re-admit ICU':'Re-admit ICU','ประเภทผู้ป่วย':'ประเภทผู้ป่วย','ผ่าตัด':'ผ่าตัด','Diagnosis แรกรับ':'Diagnosis แรกรับ (Dx)','U/D':'โรคประจำตัว (U/D)'};
   if(data['การรับ']!=='ยกมา') baseReq['Ward ที่รับ']='Ward ที่รับ';
+  if(data['ยาเดิม']!=='มี'){data['รับยาเดิมก่อน D/C 24 ชม.']='';data['เหตุผลไม่ได้รับยาเดิม']='';}      // ไม่มียาเดิม = ไม่ต้องตอบเรื่องยาเดิมก่อน D/C
+  else if(data['รับยาเดิมก่อน D/C 24 ชม.']!=='ไม่')data['เหตุผลไม่ได้รับยาเดิม']='';
   const missing=Object.entries(baseReq).filter(([k])=>!data[k]).map(([,v])=>v);
   // แพทย์เจ้าของไข้ และ SOS Score: บังคับกรอก — ผู้ป่วยใหม่ต้องมีเสมอ ส่วนผู้ป่วยเดิมที่ยังไม่เคยมีค่านี้ (บันทึกก่อนมีการบังคับ)
   // จะไม่ถูกบล็อกตอนแก้อย่างอื่น (เช่น D/C) แต่ถ้าเดิมมีค่าอยู่แล้วจะลบทิ้งให้ว่างไม่ได้
   const origP=editPtId?(_pts.find(x=>(x.id||String(x._row))===editPtId)||{}):{};
-  [['แพทย์เจ้าของไข้','แพทย์เจ้าของไข้']].forEach(([k,label])=>{
+  [['แพทย์เจ้าของไข้','แพทย์เจ้าของไข้'],['ยาเดิม','ยาเดิม (มี/ไม่มี)']].forEach(([k,label])=>{
     if(!data[k]&&(!editPtId||String(origP[k]||'').trim()!==''))missing.push(label);
   });
   if(missing.length){toast('กรุณากรอก: '+missing.join(', '),true);return;}
@@ -4115,6 +4138,10 @@ async function savePatient(){
     // บังคับกรอกสาเหตุการเสียชีวิตเมื่อ Dead
     if(data['เหตุผลจำหน่าย']==='Dead'&&!data['สาเหตุการเสียชีวิต']) mDC.push('สาเหตุการเสียชีวิต');
     if(data['เหตุผลจำหน่าย']==='Refer'&&!data['เหตุผลที่ต้อง Refer']) mDC.push('เหตุผลที่ต้อง Refer');
+    if(data['ยาเดิม']==='มี'){
+      if(!data['รับยาเดิมก่อน D/C 24 ชม.']) mDC.push('ได้รับยาเดิมภายใน 24 ชม. (ใช่/ไม่)');
+      else if(data['รับยาเดิมก่อน D/C 24 ชม.']==='ไม่'&&!data['เหตุผลไม่ได้รับยาเดิม']) mDC.push('เหตุผลที่ไม่ได้รับยาเดิม');
+    }
     if(mDC.length){toast('🚪 D/C: '+mDC.join(', '),true);return;}
     // บังคับกรอก End ของ IC ที่มี Start แต่ไม่มี End
     const icCheck=[

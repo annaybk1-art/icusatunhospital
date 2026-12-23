@@ -354,6 +354,10 @@ td{padding:7px 7px;border-bottom:1px solid var(--theme-tbl-border);vertical-alig
 
 /* sticky scrollbar ล่างจอ + sticky header */
 #sec-patients table thead th{position:sticky;top:0;z-index:4;background:linear-gradient(135deg,var(--page-primary-dark),var(--page-primary))}
+/* ตรึงคอลัมน์ # และ ชื่อ-สกุล เวลาเลื่อนตารางผู้ป่วยไปทางขวา */
+#sec-patients #ptTblWrap table th:nth-child(1),#sec-patients #ptTblWrap table td:nth-child(1){position:sticky;left:0;z-index:2}
+#sec-patients #ptTblWrap table th:nth-child(6),#sec-patients #ptTblWrap table td:nth-child(6){position:sticky;left:var(--ptL1,34px);z-index:2;box-shadow:2px 0 3px rgba(0,0,0,.18);white-space:nowrap}
+#sec-patients #ptTblWrap table thead th:nth-child(1),#sec-patients #ptTblWrap table thead th:nth-child(6){z-index:6}
 #ptScrollMirror{display:none}
 #ptScrollMirrorInner{display:none}
 /* ════ IN CHARGE ════ */
@@ -1904,7 +1908,7 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('ope
 // ทุกครั้งที่ปล่อยเวอร์ชันใหม่: แก้ APP_VERSION ในไฟล์นี้ และ APP_LATEST_VERSION ใน Code.gs ให้เป็นเลขเดียวกัน
 // รูปแบบ 'YYYY-MM-DD.NN' (เทียบเป็นข้อความได้ — เวอร์ชันใหม่กว่าจะมีค่ามากกว่า)
 // ============================================================
-const APP_VERSION='2026-10-17.87';
+const APP_VERSION='2026-10-17.93';
 let _updateDismissedAt=0,_lastUpdateCheck=0;
 
 async function checkAppUpdate(force=false){
@@ -2181,7 +2185,7 @@ function dcMatch(val, type){
   return false;
 }
 const TOTAL_BEDS=14;
-const OPTS_LABELS={medNotGiven:'💊 เหตุผลไม่ได้รับยาเดิมก่อน D/C',causeOfDeath:'💀 สาเหตุการเสียชีวิต',referReason:'🚑 เหตุผลที่ต้อง Refer',beds:'🛏️ เตียง ICU',doctors:'👨‍⚕️ แพทย์เจ้าของไข้',ventilatorMode:'🌬️ การหายใจ',ventilator:'🫁 ชนิด Ventilator',rights:'💳 สิทธิ์การรักษา',patientType:'🏷️ ประเภทผู้ป่วย',consultDept:'🩺 แผนกที่ Consult',kardexDeviceRules:'⏰ Kardex: เกณฑ์อุปกรณ์ที่หน่วยกำหนด — รูปแบบ ชื่อ|remind แพทย์(วัน)|ครบกำหนด(วัน)|ทำอะไร (เว้นว่าง = ไม่มีเกณฑ์)',drugAllergy:'💊 แพ้ยา',surgeryType:'🔪 ชนิดการผ่าตัด',diagnosis:'🔬 Diagnosis (Dx)',recorderAdmit:'📝 ผู้บันทึก Admit',recorderDC:'📝 ผู้บันทึก D/C',incharge:'👩‍⚕️ รายชื่อ In Charge',udOptions:'📋 U/D (โรคประจำตัว)',specimenType:'🧪 ชนิดสิ่งส่งตรวจ',pathogenType:'🦠 ชนิดของเชื้อที่พบ',haOptions:'💊 ยา High Alert Drug (ใช้เป็นตัวเลือก ยา HD)',specificRisk:'⚠️ Kardex: Specific clinical risk',commonRisk:'⚠️ Kardex: Common clinical risk',icuProcedure:'🛠️ Kardex: หัตถการใน ICU'};
+const OPTS_LABELS={dcWard:'🏥 Ward/Hospital จำหน่าย',medNotGiven:'💊 เหตุผลไม่ได้รับยาเดิมก่อน D/C',causeOfDeath:'💀 สาเหตุการเสียชีวิต',referReason:'🚑 เหตุผลที่ต้อง Refer',beds:'🛏️ เตียง ICU',doctors:'👨‍⚕️ แพทย์เจ้าของไข้',ventilatorMode:'🌬️ การหายใจ',ventilator:'🫁 ชนิด Ventilator',rights:'💳 สิทธิ์การรักษา',patientType:'🏷️ ประเภทผู้ป่วย',consultDept:'🩺 แผนกที่ Consult',kardexDeviceRules:'⏰ Kardex: เกณฑ์อุปกรณ์ที่หน่วยกำหนด — รูปแบบ ชื่อ|remind แพทย์(วัน)|ครบกำหนด(วัน)|ทำอะไร (เว้นว่าง = ไม่มีเกณฑ์)',drugAllergy:'💊 แพ้ยา',surgeryType:'🔪 ชนิดการผ่าตัด',diagnosis:'🔬 Diagnosis (Dx)',recorderAdmit:'📝 ผู้บันทึก Admit',recorderDC:'📝 ผู้บันทึก D/C',incharge:'👩‍⚕️ รายชื่อ In Charge',udOptions:'📋 U/D (โรคประจำตัว)',specimenType:'🧪 ชนิดสิ่งส่งตรวจ',pathogenType:'🦠 ชนิดของเชื้อที่พบ',haOptions:'💊 ยา High Alert Drug (ใช้เป็นตัวเลือก ยา HD)',specificRisk:'⚠️ Kardex: Specific clinical risk',commonRisk:'⚠️ Kardex: Common clinical risk',icuProcedure:'🛠️ Kardex: หัตถการใน ICU'};
 const MODAL_TABS=[{id:'tab-admit',label:'📋 ข้อมูลรับ'},{id:'tab-ic',label:'🫁 IC / Ventilator'},{id:'tab-assess',label:'📊 การประเมิน'},{id:'tab-infection',label:'🦠 การติดเชื้อ'},{id:'tab-dc',label:'🚪 ข้อมูล D/C'}];
 
 let currentUser=null,_opts={},_pts=[],_filtPts=[],_curPg=1;
@@ -2257,7 +2261,7 @@ function setupYears(){
 }
 
 async function loadOpts(){try{_opts=await api('getOpts');}catch(e){_opts=defaultOpts();}}
-function defaultOpts(){return{medNotGiven:['ไม่มียาเดิม','D/C ก่อน','แพทย์ Hold ยาไว้','ไม่ได้ตามยาเดิมแรกรับ'],causeOfDeath:['Septic shock','Respiratory failure','Cardiac arrest','MODS','Hemorrhagic shock','Neurological death','อื่นๆ'],referReason:['ขาดแคลนอุปกรณ์','ต้องการผู้เชี่ยวชาญเฉพาะทาง','ผู้ป่วยขอย้าย','ขาดเตียง ICU','อื่นๆ'],ward:['อายุรกรรม','ศัลยกรรม','กุมารเวช','สูตินรีเวช','ห้องผ่าตัด','ER','อื่นๆ'],beds:['ICU1','ICU2','ICU3','ICU4','ICU5','ICU6','ICU7','ICU8','ICU9','ICU10','ICU11','ICU12','ICU13','ICU14'],doctors:['พญ.ชัญญา มุกดารัศมี','พญ.วรรณกานต์ พัฒนโกวิท','พญ.ธมน เนียมรัตน์','พญ.จักรปาณี ตั้งสินมั่นคง','นพ.พิทวัส จินดาอิสรชัยกุล','พญ.กชมน ภู่เจริญ','นพ.ภาณุศักดิ์ หล่อตระกูลกูล','พญ.ชุตินันท์ สุปราณี','พญ.กัญญารัตน์ เลิศวาจาจา','นพ.จักรพงษ์ เทศพิทักษ์','นพ.สรวิชญ์ พุฒินาถ','นพ.วรสิทธิ์ ชัยมงคลานนท์','นพ.ภาณุพงศ์ นาคช่วย','นพ.นพเกียรติ อัครนพหงส์','นพ.เนติกรณ์ ผิวทอง','พญ.มนวดี ไชยกุล','พญ.นพวรรณ ฐิติวรการ','นพ.ภาวัฒน์ ไล่เจริญ','นพ.กรณ์ธรรม อู่ไพบูลย์สิน','นพ.กุลวิทย์ อโนทัยสถาพร','นพ.พงศกร กาญจนา','พญ.นริศรา สัณห์พานิชกิจ','นพ.วุฒิพงศ์ วิไลวรางกุล','นพ.ไพบูลย์ แสงยืยยงพิพัฒน์','พญ.ศศิพิมพ์ วรรณรัตน์','นพ.พุทธพงษ์ โฆษิตศุภกุล','พญ.วนพัชร์ ยิ้มซ้าย','นพ.มนัสนันท์ กนกทิพย์นารา','พญ.ณัฐสุดา พันธ์บุญมี','นพ.นัฐพงศ์ เด็นมะเส','พญ.นุสรา ยุทธสมภพ'],ventilatorMode:['Ventilator','HFNC','Canular','Room air','Bipap','T-piece'],ventilator:['840/2','840/3','840/4','840/5','840/6','840/7','840/8','840/9','840/10','840/11','840/12','840/13','840/14','840/15','840/22','Nihon/1','Nihon/2','Bella/1','Bella/2','Vela','Hamilton','HFNC','Canular'],rights:['กำนันผู้ใหญ่บ้านนอกเขต','UC นอกเขต','ประกันสังคม','จ่ายตรง','พ.ร.บ.ฉุกเฉิน','ผู้สูงอายุนอกเขต','ผู้สูงอายุในเขต','ผู้พิการนอกเขต','ผู้พิการในเขต','พรบ.ผู้ประสบภัยจากรถ','UC ต่างจังหวัด','บุคคลในครอบครัว อสม ในเขต','บุคคลในครอบครัว อสม นอกเขต','ชำระเงิน','ผู้มีรายได้น้อยในเขต','ต่างด้าว','สวัสดิการข้าราชการส่วนท้องถิ่น','ผู้มีรายได้น้อยนอกเขต','ภิกษุ นอกเขต','ใช้สิทธิเบิกหน่วยงานต้นสังกัด','บัตรสุขภาพ ผสส.อสม.ในเขต','ประกันสังคมโรงพยาบาลสตูล','ทหารผ่านศึก'],specificRisk:['Increased ICP','Seizure','Arrhythmia','Bleeding','Difficult airway','Aspiration','Hypoglycemia','Electrolyte imbalance','Septic shock','ARDS / Respiratory failure','AKI','DVT / PE','GI bleeding','DKA','Delirium'],commonRisk:['Fall','Pressure injury','Medication error','Unplanned extubation','Aspiration','Infection (VAP/CAUTI/CLABSI)','Phlebitis','ถอดสาย/อุปกรณ์เอง','Malnutrition'],icuProcedure:['Endotracheal intubation','Re-intubation','Tracheostomy','Bronchoscopy','CRRT / HD','Plasmapheresis','CPR','Cardioversion / Defibrillation','Temporary pacemaker','EVD','Lumbar puncture','Thoracentesis','Paracentesis','PEG','Prone positioning','ECMO','Therapeutic hypothermia (TTM)','Blood transfusion','อื่นๆ'],haOptions:['Adrenaline','Adenosine','Dopamine','Dobutamine','NorE (Norepinephrine)','Amiodarone','Chloral hydrate syrup','Digoxin','Esmolol','Magnesium sulfate','Midazolam','Fentanyl','Morphine','Pethidine','Phenytoin inj (Dilantin)','KCL/K2HPO4','Warfarin tab','Alteplase inj','SK inj (Streptokinase)','Nicardipine','Nitroglycerine','Regular insulin','NPH insulin','Insulin glargine','3% NaCl inj.','10% MgSO4 inj.','Clozapine tablet'],patientType:['MED','SURG','Neuro Surg.','Ortho','OB','Gyne','PEDS','Maxillo','ENT','Plastic','Trauma','ER'],consultDept:['MED','SURG','Neuro Surg.','Ortho','OB','Gyne','PEDS','Maxillo','ENT','Plastic','Trauma','ER','GI'],consultDoctors:[],kardexDeviceRules:['Ventilator|||','A-Line|||','C-Line|||','IV||4|เปลี่ยนเส้น','F/C|3|14|off','ICD|||','DL for HD|||'],drugAllergy:['ไม่มี','Penicillin','Sulfa','NSAIDs','Contrast'],surgeryType:['ไม่ได้ผ่าตัด','Craniotomy','Craniectomy','VP Shunt','EVD Insertion','Laparotomy','Appendectomy','Cholecystectomy','Hernia repair','Fracture fixation','Amputation','Tracheostomy','CABG','Valve replacement','Hysterectomy','C-Section','Splenectomy','Bowel resection','Debridement','Wound closure'],diagnosis:['Sepsis','Septic shock','Pneumonia','ARDS','CHF','CVA','DKA','CKD','Trauma','Post-op','Respiratory failure','Stroke','ICH','TBI','SAH','SDH','Meningitis','Encephalitis','Seizure','NSTEMI','STEMI','AF','PE','DVT','UGIB','LGIB','Pancreatitis','Cirrhosis','AKI','Peritonitis','Burn','Polytrauma','Eclampsia','PPH','Ectopic pregnancy','Hypertensive emergency','Thyroid storm','Hypoglycemia','Rhabdomyolysis','Cardiac arrest','Cardiogenic shock','Hypovolemic shock','Hemorrhagic shock','Anaphylaxis','Obstructive shock','Drowning','Snake bite','Drug overdose','Hanging'],recorderAdmit:['พว.รัศมี','พว.สุมณฑา','พว.ฮาบีด๊ะ','พว.เพ็ญทิพย์','พว.อุไรรัตน์','พว.อุรุณโรจน์','พว.ฟาดีละฮ์','พว.รอหนา','พว.สิริลักษณ์','พว.รูวัยดา','พว.สุรัสวดี','พว.อารียา','พว.ราโมนา','พว.อารีนา','พว.ฮูดีญา','พว.นติยา','พว.กิ่งกาญจน์','พว.นาดียา','พว.มุซิรา','พว.พิมพ์มาดา','พว.จันทร์จิรา','พว.จิราลักษณ์','พว.สุรัยยา','พว.นุสรีน','พว.ตัซนีม'],
+function defaultOpts(){return{dcWard:DC_WARD.slice(),medNotGiven:['ไม่มียาเดิม','D/C ก่อน','แพทย์ Hold ยาไว้','ไม่ได้ตามยาเดิมแรกรับ'],causeOfDeath:['Septic shock','Respiratory failure','Cardiac arrest','MODS','Hemorrhagic shock','Neurological death','อื่นๆ'],referReason:['ขาดแคลนอุปกรณ์','ต้องการผู้เชี่ยวชาญเฉพาะทาง','ผู้ป่วยขอย้าย','ขาดเตียง ICU','อื่นๆ'],ward:['อายุรกรรม','ศัลยกรรม','กุมารเวช','สูตินรีเวช','ห้องผ่าตัด','ER','อื่นๆ'],beds:['ICU1','ICU2','ICU3','ICU4','ICU5','ICU6','ICU7','ICU8','ICU9','ICU10','ICU11','ICU12','ICU13','ICU14'],doctors:['พญ.ชัญญา มุกดารัศมี','พญ.วรรณกานต์ พัฒนโกวิท','พญ.ธมน เนียมรัตน์','พญ.จักรปาณี ตั้งสินมั่นคง','นพ.พิทวัส จินดาอิสรชัยกุล','พญ.กชมน ภู่เจริญ','นพ.ภาณุศักดิ์ หล่อตระกูลกูล','พญ.ชุตินันท์ สุปราณี','พญ.กัญญารัตน์ เลิศวาจาจา','นพ.จักรพงษ์ เทศพิทักษ์','นพ.สรวิชญ์ พุฒินาถ','นพ.วรสิทธิ์ ชัยมงคลานนท์','นพ.ภาณุพงศ์ นาคช่วย','นพ.นพเกียรติ อัครนพหงส์','นพ.เนติกรณ์ ผิวทอง','พญ.มนวดี ไชยกุล','พญ.นพวรรณ ฐิติวรการ','นพ.ภาวัฒน์ ไล่เจริญ','นพ.กรณ์ธรรม อู่ไพบูลย์สิน','นพ.กุลวิทย์ อโนทัยสถาพร','นพ.พงศกร กาญจนา','พญ.นริศรา สัณห์พานิชกิจ','นพ.วุฒิพงศ์ วิไลวรางกุล','นพ.ไพบูลย์ แสงยืยยงพิพัฒน์','พญ.ศศิพิมพ์ วรรณรัตน์','นพ.พุทธพงษ์ โฆษิตศุภกุล','พญ.วนพัชร์ ยิ้มซ้าย','นพ.มนัสนันท์ กนกทิพย์นารา','พญ.ณัฐสุดา พันธ์บุญมี','นพ.นัฐพงศ์ เด็นมะเส','พญ.นุสรา ยุทธสมภพ'],ventilatorMode:['Ventilator','HFNC','Canular','Room air','Bipap','T-piece'],ventilator:['840/2','840/3','840/4','840/5','840/6','840/7','840/8','840/9','840/10','840/11','840/12','840/13','840/14','840/15','840/22','Nihon/1','Nihon/2','Bella/1','Bella/2','Vela','Hamilton','HFNC','Canular'],rights:['กำนันผู้ใหญ่บ้านนอกเขต','UC นอกเขต','ประกันสังคม','จ่ายตรง','พ.ร.บ.ฉุกเฉิน','ผู้สูงอายุนอกเขต','ผู้สูงอายุในเขต','ผู้พิการนอกเขต','ผู้พิการในเขต','พรบ.ผู้ประสบภัยจากรถ','UC ต่างจังหวัด','บุคคลในครอบครัว อสม ในเขต','บุคคลในครอบครัว อสม นอกเขต','ชำระเงิน','ผู้มีรายได้น้อยในเขต','ต่างด้าว','สวัสดิการข้าราชการส่วนท้องถิ่น','ผู้มีรายได้น้อยนอกเขต','ภิกษุ นอกเขต','ใช้สิทธิเบิกหน่วยงานต้นสังกัด','บัตรสุขภาพ ผสส.อสม.ในเขต','ประกันสังคมโรงพยาบาลสตูล','ทหารผ่านศึก'],specificRisk:['Increased ICP','Seizure','Arrhythmia','Bleeding','Difficult airway','Aspiration','Hypoglycemia','Electrolyte imbalance','Septic shock','ARDS / Respiratory failure','AKI','DVT / PE','GI bleeding','DKA','Delirium'],commonRisk:['Fall','Pressure injury','Medication error','Unplanned extubation','Aspiration','Infection (VAP/CAUTI/CLABSI)','Phlebitis','ถอดสาย/อุปกรณ์เอง','Malnutrition'],icuProcedure:['Endotracheal intubation','Re-intubation','Tracheostomy','Bronchoscopy','CRRT / HD','Plasmapheresis','CPR','Cardioversion / Defibrillation','Temporary pacemaker','EVD','Lumbar puncture','Thoracentesis','Paracentesis','PEG','Prone positioning','ECMO','Therapeutic hypothermia (TTM)','Blood transfusion','อื่นๆ'],haOptions:['Adrenaline','Adenosine','Dopamine','Dobutamine','NorE (Norepinephrine)','Amiodarone','Chloral hydrate syrup','Digoxin','Esmolol','Magnesium sulfate','Midazolam','Fentanyl','Morphine','Pethidine','Phenytoin inj (Dilantin)','KCL/K2HPO4','Warfarin tab','Alteplase inj','SK inj (Streptokinase)','Nicardipine','Nitroglycerine','Regular insulin','NPH insulin','Insulin glargine','3% NaCl inj.','10% MgSO4 inj.','Clozapine tablet'],patientType:['MED','SURG','Neuro Surg.','Ortho','OB','Gyne','PEDS','Maxillo','ENT','Plastic','Trauma','ER'],consultDept:['MED','SURG','Neuro Surg.','Ortho','OB','Gyne','PEDS','Maxillo','ENT','Plastic','Trauma','ER','GI'],consultDoctors:[],kardexDeviceRules:['Ventilator|||','A-Line|||','C-Line|||','IV||4|เปลี่ยนเส้น','F/C|3|14|off','ICD|||','DL for HD|||'],drugAllergy:['ไม่มี','Penicillin','Sulfa','NSAIDs','Contrast'],surgeryType:['ไม่ได้ผ่าตัด','Craniotomy','Craniectomy','VP Shunt','EVD Insertion','Laparotomy','Appendectomy','Cholecystectomy','Hernia repair','Fracture fixation','Amputation','Tracheostomy','CABG','Valve replacement','Hysterectomy','C-Section','Splenectomy','Bowel resection','Debridement','Wound closure'],diagnosis:['Sepsis','Septic shock','Pneumonia','ARDS','CHF','CVA','DKA','CKD','Trauma','Post-op','Respiratory failure','Stroke','ICH','TBI','SAH','SDH','Meningitis','Encephalitis','Seizure','NSTEMI','STEMI','AF','PE','DVT','UGIB','LGIB','Pancreatitis','Cirrhosis','AKI','Peritonitis','Burn','Polytrauma','Eclampsia','PPH','Ectopic pregnancy','Hypertensive emergency','Thyroid storm','Hypoglycemia','Rhabdomyolysis','Cardiac arrest','Cardiogenic shock','Hypovolemic shock','Hemorrhagic shock','Anaphylaxis','Obstructive shock','Drowning','Snake bite','Drug overdose','Hanging'],recorderAdmit:['พว.รัศมี','พว.สุมณฑา','พว.ฮาบีด๊ะ','พว.เพ็ญทิพย์','พว.อุไรรัตน์','พว.อุรุณโรจน์','พว.ฟาดีละฮ์','พว.รอหนา','พว.สิริลักษณ์','พว.รูวัยดา','พว.สุรัสวดี','พว.อารียา','พว.ราโมนา','พว.อารีนา','พว.ฮูดีญา','พว.นติยา','พว.กิ่งกาญจน์','พว.นาดียา','พว.มุซิรา','พว.พิมพ์มาดา','พว.จันทร์จิรา','พว.จิราลักษณ์','พว.สุรัยยา','พว.นุสรีน','พว.ตัซนีม'],
 incharge:['พว.รัศมี','พว.สุมณฑา','พว.ฮาบีด๊ะ','พว.เพ็ญทิพย์','พว.อุไรรัตน์','พว.อุรุณโรจน์','พว.ฟาดีละฮ์','พว.รอหนา','พว.สิริลักษณ์','พว.รูวัยดา','พว.สุรัสวดี','พว.อารียา','พว.ราโมนา','พว.อารีนา','พว.ฮูดีญา','พว.นติยา','พว.กิ่งกาญจน์','พว.นาดียา','พว.มุซิรา','พว.พิมพ์มาดา','พว.จันทร์จิรา','พว.จิราลักษณ์','พว.สุรัยยา','พว.นุสรีน','พว.ตัซนีม'],recorderDC:['พว.รัศมี','พว.สุมณฑา','พว.ฮาบีด๊ะ','พว.เพ็ญทิพย์','พว.อุไรรัตน์','พว.อุรุณโรจน์','พว.ฟาดีละฮ์','พว.รอหนา','พว.สิริลักษณ์','พว.รูวัยดา','พว.สุรัสวดี','พว.อารียา','พว.ราโมนา','พว.อารีนา','พว.ฮูดีญา','พว.นติยา','พว.กิ่งกาญจน์','พว.นาดียา','พว.มุซิรา','พว.พิมพ์มาดา','พว.จันทร์จิรา','พว.จิราลักษณ์','พว.สุรัยยา','พว.นุสรีน','พว.ตัซนีม'],udOptions:['ไม่มี','ปฏิเสธ','HT','IHD','MI','CHF','VHD','AF','VT','SVT','CAD','DLP','CVA','TIA','Stroke','NSTEMI','STEMI','LBBB','MR','MS','DCM','TVD','Old MI','VSD','HFpEF','HFrEF','ICM','Asthma','COPD','Pulmonary tuberculosis','OSA','old TB','Pulmonary fibrosis','DM','Hypothyroid','Hyperthyroid','CKD','ESRD','Obesity','Gout','ภูมิแพ้','Urolithiasis','BPH','Cirrhosis','Chronic Hep B','Chronic Hep C','HCV','PUD','Cholelithiasis','HCC','GERD','Epilepsy','Parkinson','MG','Dementia','Alzheimer','CVST','Anemia','Leukemia','Thrombocytopenia','Lymphoma','HIV','AIDS','SLE','RA','Autoimmune','Pancytopenia','Thalassemia','OA','Rheumatoid arthritis','Osteoporosis','Degenerative spine','MDD','Anxiety','Bipolar','Schizophrenia','Old CVA','Trauma','CA thyroid','ESRD on CAPD','ESRD on AVF','CA cecum','CA lung','CA Breast','CA colon','CA cervix','CA Floor of mouth','CA Sigmoid','CA esophagus','CA Prostate','CA Liver','brain tumor','ITP','AVM','Glaucoma','TB lung','AAA','APS','CBD Stone','Nephrotic syndrome','Thyroid mass'],specimenType:['Sputum Culture','Pus Culture','Hemoculture ขวด 1','Hemoculture ขวด 2','Hemoculture x 2','Pleural fluid Culture','Urine Culture','Stool Culture','BAL Culture','CSF Culture','Wound Culture','Tracheal aspirate Culture'],pathogenType:['A.baum CRAB_PXDR','A.baum CRE_PXDR','A.baum MDR','E.Coli MDR','K.P. CRE_PXDR','K.P. CRAB_PXDR','K.P. MDR','Pseudomonas a. CRAB_PXDR','Pseudomonas a. CRE_PXDR','Pseudomonas a. MDR','Proteus species CRE_PXDR','MRSA','MSSA','VRE','Candida species','Klebsiella pneumoniae','Escherichia coli','Staphylococcus aureus','Streptococcus pneumoniae']};}
 function o(k){return(_opts[k]||defaultOpts()[k]||[]);}
 
@@ -3209,12 +3213,13 @@ const PTX_COLS=[
  {k:'ud',t:'U/D',d:1,f:p=>p['U/D']},
  {k:'med',t:'ยาเดิม',f:p=>p['ยาเดิม']},
  {k:'lastDose',t:'Last dose taken',f:p=>p['ยาเดิม']==='มี'&&p['Last dose taken (Date)']?fmtDate(p['Last dose taken (Date)'])+' '+String(p['Last dose taken (Time)']||'').slice(0,5):''},
+ {k:'ldPh',t:'Last dose ส่งห้องยา',f:p=>p['Last dose ส่งห้องยา']},
  {k:'medDc',t:'รับยาเดิม 24 ชม.ก่อน D/C',f:p=>(p['รับยาเดิมก่อน D/C 24 ชม.']||'')+(p['เหตุผลไม่ได้รับยาเดิม']?' ('+p['เหตุผลไม่ได้รับยาเดิม']+')':'')},
  {k:'dx',t:'Dx แรกรับ',d:1,f:p=>p['Diagnosis แรกรับ']},
  {k:'dxEnd',t:'Dx สุดท้าย',f:p=>p['Diag สุดท้าย']},
  {k:'adm',t:'วันที่ Admit',d:1,f:p=>fmtDate(p['Admit (Date)'])},
  {k:'dc',t:'วันที่ D/C',d:1,f:p=>fmtDate(p['D/C (Date)'])},
- {k:'los',t:'วันนอน',d:1,f:p=>p['Admit (Date)']?daysBetween(p['Admit (Date)'],p['D/C (Date)']||localToday()):''},
+ {k:'los',t:'วันนอน',d:1,f:p=>p['Admit (Date)']?losOf(p):''},
  {k:'dcWhy',t:'เหตุผล D/C',f:p=>p['เหตุผลจำหน่าย']},
  {k:'recv',t:'การรับ',f:p=>p['การรับ']},
  {k:'doc',t:'แพทย์',f:p=>p['แพทย์เจ้าของไข้']},
@@ -3288,6 +3293,8 @@ function getRowClass(p){
   if(dcMatch(dc,'noconsent'))  return 'row-refuse';
   return 'row-normal';
 }
+function ptFreeze(){const w=document.getElementById('ptTblWrap'),t=w&&w.querySelector('thead th');if(t)w.style.setProperty('--ptL1',t.offsetWidth+'px');}
+window.addEventListener('resize',()=>{try{ptFreeze();}catch(e){}});
 function renderTbl(){
   const s=(_curPg-1)*pgSz,e=Math.min(s+pgSz,_filtPts.length),rows=_filtPts.slice(s,e);
   if(!rows.length){document.getElementById('ptTbl').innerHTML=`<tr><td colspan="23" class="loading-msg">ไม่พบข้อมูล</td></tr>`;document.getElementById('pgInfo').textContent='ไม่พบข้อมูล';return;}
@@ -3334,7 +3341,7 @@ function renderTbl(){
       <td style="font-size:10.5px;white-space:nowrap">${p['แพทย์เจ้าของไข้']||'-'}</td>
       <td>${p['ประเภทผู้ป่วย']||'-'}</td>
       <td style="white-space:nowrap">${fmtDate(p['D/C (Date)'])||'-'}</td>
-      <td style="text-align:center">${(()=>{if(!p['Admit (Date)'])return '-';const dc=p['D/C (Date)']||new Date().toISOString().split('T')[0];return daysBetween(p['Admit (Date)'],dc);})()}</td>
+      <td style="text-align:center">${p['Admit (Date)']?losOf(p):'-'}</td>
       <td>${dc?`<span class="${dcC}" style="font-size:10.5px">${dc}</span>`:'-'}</td>
       <td style="font-size:10.5px;text-align:center">${(()=>{const v=p['รับยาเดิมก่อน D/C 24 ชม.'];if(!v)return '<span style="color:#9ca3af">รอ</span>';return v==='ใช่'?'<span style="color:#2e7d32;font-weight:700">ใช่</span>':'<span style="color:#c62828;font-weight:700" title="'+esc(p['เหตุผลไม่ได้รับยาเดิม']||'')+'">ไม่</span>'+(p['เหตุผลไม่ได้รับยาเดิม']?'<div style="font-size:9.5px;color:#6b7280;white-space:normal;max-width:110px">'+esc(p['เหตุผลไม่ได้รับยาเดิม'])+'</div>':'');})()}</td>
       <td style="font-size:10.5px;white-space:nowrap">${p['ผู้บันทึก D/C']||'-'}</td>
@@ -3358,6 +3365,7 @@ function renderTbl(){
   const inner=document.getElementById('ptScrollMirrorInner');
   const wrap=document.getElementById('ptTblWrap');
   if(inner&&wrap) inner.style.width=wrap.scrollWidth+'px';
+  try{ptFreeze();}catch(e){}
 }
 function prevPg(){if(_curPg>1){_curPg--;renderTbl();}}
 function nextPg(){if(_curPg<Math.ceil(_filtPts.length/pgSz)){_curPg++;renderTbl();}}
@@ -3367,13 +3375,30 @@ function di(v){if(!v)return'';try{const d=new Date(v);return isNaN(d)?'':(d.toIS
 // วันที่ปัจจุบันตามเวลาเครื่อง (yyyy-mm-dd) — ไม่ใช้ toISOString เพราะเป็น UTC ช่วง 00:00-07:00 จะได้วันที่เมื่อวาน
 function localToday(){const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}
 // วันของอุปกรณ์ (กติกาเดียวกับวันนอน): วันหยุด − วันเริ่ม ดูเฉพาะวันที่ ขั้นต่ำ 1 วัน | ยังไม่หยุดนับถึงวันนี้ | ไม่มีวันเริ่ม = ''
+// วันนอนของผู้ป่วย 1 ราย (ใช้ทุกที่ให้ตรงกัน): วัน D/C − วัน Admit ขั้นต่ำ 1 · ยังไม่ D/C = นับถึงวันนี้ (เวลาไทย) ·
+// แถว "ค้างเดือน" (D/C = วันสุดท้ายของเดือน) นับรวมคืนข้ามเที่ยงคืนไปวันที่ 1 ด้วย ไม่งั้นรอยต่อเดือนจะหายไปเดือนละ 1 วัน
+function losOf(p){
+  const a=p['Admit (Date)'];if(!a)return 0;
+  let dc=p['D/C (Date)'];
+  if(!dc)dc=localToday();
+  else if(String(p['สถานะ']||'')==='ค้างเดือน'||dcMatch(p['เหตุผลจำหน่าย'],'carryover')){
+    const d=parseDate(dc);if(d){d.setDate(d.getDate()+1);dc=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  }
+  return daysBetween(a,dc);
+}
 function devDays(start,end){
   if(!start) return '';
   const d1=parseDate(start),d2=parseDate(end||localToday());
   if(!d1||!d2) return '';
   return Math.max(1,Math.round((d2-d1)/864e5));
 }
-function devDayCell(p,s,e){const d=devDays(p[s],p[e]);return d===''?'-':d;}
+// วันของอุปกรณ์ของผู้ป่วย 1 ราย: แถว "ค้างเดือน" ที่ระบบปิดอุปกรณ์ให้ที่วันสุดท้ายของเดือน นับคืนข้ามไปวันที่ 1 ด้วย (กติกาเดียวกับวันนอน) · เดือนใหม่เริ่มนับ 1 ใหม่
+function devDaysP(p,s,e){
+  const d=devDays(p[s],p[e]);if(d==='')return '';
+  const co=String(p['สถานะ']||'')==='ค้างเดือน'||dcMatch(p['เหตุผลจำหน่าย'],'carryover');
+  return (co&&p[e]&&String(p[e]).slice(0,10)===String(p['D/C (Date)']||'').slice(0,10))?d+1:d;
+}
+function devDayCell(p,s,e){const d=devDaysP(p,s,e);return d===''?'-':d;}
 function icDays(pts,startKey,endKey){
   const today=localToday();
   return pts.reduce((sum,p)=>{
@@ -3381,7 +3406,7 @@ function icDays(pts,startKey,endKey){
     const s2=parseDate(p[startKey]);
     const e=parseDate(p[endKey]||today);
     if(!s2||!e) return sum;
-    return sum+Math.max(1,Math.round((e-s2)/864e5));
+    return sum+devDaysP(p,startKey,endKey);
   },0);
 }
 function parseDate(s){
@@ -3534,11 +3559,13 @@ function buildForm(p){
       <div class="fsec"><div class="fsec-title">โรคประจำตัว (U/D) <span class="req">*</span> <span style="font-size:10px;color:var(--gray400);font-weight:400">เลือกได้หลายตัว (ถ้าไม่มีให้เลือก "ไม่มี")</span></div>
         ${multiSel('U/D',o('udOptions'),p['U/D'],'udOptions')}
       </div>
-      <div class="fsec"><div class="fsec-title">ยาเดิม <span class="req">*</span> <span style="font-size:10px;color:var(--gray400);font-weight:400">ผู้ป่วยมียาที่ใช้ประจำก่อนมาโรงพยาบาลหรือไม่</span></div>
-        <select name="ยาเดิม" onchange="medRefresh()" style="width:100%;max-width:240px"><option value="">-- เลือก --</option><option value="มี" ${p['ยาเดิม']==='มี'?'selected':''}>มี</option><option value="ไม่มี" ${p['ยาเดิม']==='ไม่มี'?'selected':''}>ไม่มี</option></select>
-        <div id="lastDoseBox" style="display:${p['ยาเดิม']==='มี'?'block':'none'};margin-top:8px">
-          <label style="font-size:12px;font-weight:600">Last dose taken (ยาเดิมที่กินครั้งสุดท้าย) <span class="req">*</span></label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">${inp('Last dose taken (Date)','date',p['Last dose taken (Date)']?di(p['Last dose taken (Date)']):'')}${inp('Last dose taken (Time)','time',p['Last dose taken (Time)']||'')}</div>
+      <div class="fsec"><div class="fsec-title">ยาเดิม <span style="font-size:10px;color:var(--gray400);font-weight:400">ผู้ป่วยมียาที่ใช้ประจำก่อนมาโรงพยาบาลหรือไม่</span></div>
+        <div class="fgrid">
+          ${fg('ยาเดิม',`<select name="ยาเดิม" onchange="medRefresh()"><option value="">-- เลือก --</option><option value="มี" ${p['ยาเดิม']==='มี'?'selected':''}>มี</option><option value="ไม่มี" ${p['ยาเดิม']==='ไม่มี'?'selected':''}>ไม่มี</option></select>`,'','',true)}
+          <div id="lastDoseBox" class="fg full" style="display:${p['ยาเดิม']==='มี'?'block':'none'}"><div class="fgrid">
+            ${fg('Last dose taken (วันที่)',inp('Last dose taken (Date)','date',p['Last dose taken (Date)']?di(p['Last dose taken (Date)']):''),'','ยาเดิมที่กินครั้งสุดท้าย',true)}
+            ${fg('Last dose taken (เวลา)',inp('Last dose taken (Time)','time',p['Last dose taken (Time)']||''),'','',true)}
+          </div></div>
         </div>
       </div>
       <div class="fsec"><div class="fsec-title">Consult / การผ่าตัด & แพ้ยา</div><div class="fgrid">
@@ -3581,9 +3608,13 @@ function buildForm(p){
             ${sel('เหตุผลไม่ได้รับยาเดิม',o('medNotGiven'),p['เหตุผลไม่ได้รับยาเดิม'],'medNotGiven')}
           </div>
         </div>
-        ${fg('Ward/Hospital จำหน่าย',sel('Ward/Hospital',DC_WARD,p['Ward/Hospital']))}
+        <div class="fg full">
+          <label>เขียน Last dose ส่งห้องยาหรือไม่ <span class="req">*</span> <span class="auto-badge">บังคับเมื่อ ยาเดิม = มี</span></label>
+          <select name="Last dose ส่งห้องยา" style="width:100%;max-width:240px"><option value="">-- เลือก --</option><option value="ใช่" ${p['Last dose ส่งห้องยา']==='ใช่'?'selected':''}>ใช่</option><option value="ไม่" ${p['Last dose ส่งห้องยา']==='ไม่'?'selected':''}>ไม่</option></select>
+        </div>
+        ${fg('Ward/Hospital จำหน่าย',searchSelAdd('Ward/Hospital',o('dcWard'),'dcWard',p['Ward/Hospital']||''))}
         ${fg('ผู้บันทึก D/C',sel('ผู้บันทึก D/C',o('recorderDC'),p['ผู้บันทึก D/C'],'recorderDC'))}
-        ${fg('รวมวันนอน',inp('รวมวันนอน','number',p['รวมวันนอน']||''),'','auto')}
+        ${fg('รวมวันนอน',`<input type="number" name="รวมวันนอน" value="${p['รวมวันนอน']||''}" readonly style="background:#f0f0f0">`,'','auto')}
         ${fg('CPR',`<select name="CPR" onchange="cprRefresh()"><option value="">-- เลือก --</option>${['Yes','No'].map(v=>`<option value="${v}" ${p['CPR']===v?'selected':''}>${v}</option>`).join('')}</select>`,'','จำเป็นเมื่อ D/C',true)}
         <div id="unCprBox" class="fg" style="display:${p['CPR']==='Yes'?'block':'none'}"><label>Unplanned CPR หรือไม่ <span class="req">*</span></label>
           <select name="Unplanned CPR"><option value="">-- เลือก --</option>${['ใช่','ไม่ใช่'].map(v=>`<option value="${v}" ${p['Unplanned CPR']===v?'selected':''}>${v}</option>`).join('')}</select></div>
@@ -3630,7 +3661,7 @@ function buildForm(p){
       </div></div>`,
     'tab-assess':`
       <div class="fsec"><div class="fsec-title">การประเมินความเสี่ยง</div><div class="fgrid">
-        ${fg('Falling score',inp('Falling','number',p['Falling']))}
+        ${fg('Falling score',inp('Falling','number',p['Falling']),'','บังคับกรอก (ถ้าไม่เสี่ยงใส่ 0)',true)}
       </div></div>
 ${admSectionHtml(p,'form',false)}`,
     'tab-infection':`
@@ -3649,7 +3680,7 @@ ${admSectionHtml(p,'form',false)}`,
   const STANDARD_FIELDS=new Set([
     'id','ชื่อ-สกุล','HN','AN','อายุ','วันเกิด','สิทธิ','Admit (Date)','Admit (Time)',
     'เตียง','การรับ','Ward ที่รับ','ผู้บันทึก Admit','Unplanned ICU','Re-admit ICU',
-    'Diagnosis แรกรับ','แพทย์เจ้าของไข้','ประเภทผู้ป่วย','U/D','ยาเดิม','Last dose taken (Date)','Last dose taken (Time)','รับยาเดิมก่อน D/C 24 ชม.','เหตุผลไม่ได้รับยาเดิม','สถานะ',
+    'Diagnosis แรกรับ','แพทย์เจ้าของไข้','ประเภทผู้ป่วย','U/D','ยาเดิม','Last dose taken (Date)','Last dose taken (Time)','Last dose ส่งห้องยา','รับยาเดิมก่อน D/C 24 ชม.','เหตุผลไม่ได้รับยาเดิม','สถานะ',
     'D/C (Date)','D/C (Time)','Diag สุดท้าย','เหตุผลจำหน่าย','สาเหตุการเสียชีวิต','เหตุผลที่ต้อง Refer','Ward/Hospital',
     'ผู้บันทึก D/C','รวมวันนอน','Ventilator (Name)','Ventilator (Start)','Ventilator (End)',
     'Vent. (day)','A-Line (Start)','A-Line (End)','A-Line (day)','C-Line (Start)',
@@ -3919,9 +3950,17 @@ function setupAutoCalc(){
   [['Ventilator (Start)','Ventilator (End)','Vent. (day)'],['A-Line (Start)','A-Line (End)','A-Line (day)'],['C-Line (Start)','C-Line (End.)','C-Line (day)'],['IV (Start)','IV (End)','IV (day)'],['F/C (Start)','F/C (END)','F/C (day)'],['ICD (Start)','ICD (End)','ICD (day)'],['DL for HD (Start)','DL for HD (End)','DL for HD (day)']].forEach(([s,e,d])=>{
     const sEl=document.querySelector(`[name="${s}"]`),eEl=document.querySelector(`[name="${e}"]`),dEl=document.querySelector(`[name="${d}"]`);
     if(!sEl||!eEl||!dEl)return;
-    const calc=()=>{dEl.value=devDays(sEl.value,eEl.value);};
+    const calc=()=>{const q=(_pts||[]).find(x=>editPtId&&(x.id||String(x._row))===editPtId)||{};
+      const fv=n=>{const el=document.querySelector('[name="'+n+'"]');return el?el.value:'';};
+      dEl.value=devDaysP({'สถานะ':q['สถานะ']||'','เหตุผลจำหน่าย':fv('เหตุผลจำหน่าย')||q['เหตุผลจำหน่าย']||'','D/C (Date)':fv('D/C (Date)')||q['D/C (Date)']||'',[s]:sEl.value,[e]:eEl.value},s,e);};
     sEl.addEventListener('change',calc);eEl.addEventListener('change',calc);calc();
+    ['D/C (Date)','เหตุผลจำหน่าย'].forEach(n=>{const el=document.querySelector('[name="'+n+'"]');if(el&&!el._dcalc){el._dcalc=1;el.addEventListener('change',calc);}});
   });
+  {const losEl=document.querySelector('[name="รวมวันนอน"]');
+   if(losEl){const q=(_pts||[]).find(x=>editPtId&&(x.id||String(x._row))===editPtId)||{};
+     const fv=n=>{const el=document.querySelector('[name="'+n+'"]');return el?el.value:'';};
+     const lc=()=>{const o={'Admit (Date)':fv('Admit (Date)'),'D/C (Date)':fv('D/C (Date)'),'เหตุผลจำหน่าย':fv('เหตุผลจำหน่าย'),'สถานะ':q['สถานะ']||''};losEl.value=o['Admit (Date)']?losOf(o):'';};
+     ['Admit (Date)','D/C (Date)','เหตุผลจำหน่าย'].forEach(n=>{const el=document.querySelector('[name="'+n+'"]');if(el)el.addEventListener('change',lc);});lc();}}
   // ── ตรวจปีทุก date input real-time ──────────────────────
   document.querySelectorAll('#modalBd input[type=date]').forEach(inp=>{
     if(inp.name==='วันเกิด') return; // ยกเว้นวันเกิด (อาจเป็น พ.ศ. ได้)
@@ -4107,7 +4146,7 @@ async function savePatient(){
   if(data['การรับ']!=='ยกมา') baseReq['Ward ที่รับ']='Ward ที่รับ';
   if(data['รับยาเดิมก่อน D/C 24 ชม.']!=='ไม่')data['เหตุผลไม่ได้รับยาเดิม']='';
   if(data['CPR']!=='Yes') data['Unplanned CPR']='';
-  if(data['ยาเดิม']!=='มี'){data['Last dose taken (Date)']='';data['Last dose taken (Time)']='';}
+  if(data['ยาเดิม']!=='มี'){data['Last dose taken (Date)']='';data['Last dose taken (Time)']='';data['Last dose ส่งห้องยา']='';}
   const missing=Object.entries(baseReq).filter(([k])=>!data[k]).map(([,v])=>v);
   // แพทย์เจ้าของไข้ และ SOS Score: บังคับกรอก — ผู้ป่วยใหม่ต้องมีเสมอ ส่วนผู้ป่วยเดิมที่ยังไม่เคยมีค่านี้ (บันทึกก่อนมีการบังคับ)
   // จะไม่ถูกบล็อกตอนแก้อย่างอื่น (เช่น D/C) แต่ถ้าเดิมมีค่าอยู่แล้วจะลบทิ้งให้ว่างไม่ได้
@@ -4115,7 +4154,8 @@ async function savePatient(){
   [['แพทย์เจ้าของไข้','แพทย์เจ้าของไข้'],['ยาเดิม','ยาเดิม (มี/ไม่มี)']].forEach(([k,label])=>{
     if(!data[k]&&(!editPtId||String(origP[k]||'').trim()!==''))missing.push(label);
   });
-  if(data['ยาเดิม']==='มี'&&(!editPtId||String(origP['ยาเดิม']||'').trim()!==''||String(origP['Last dose taken (Date)']||'').trim()!=='')&&(!data['Last dose taken (Date)']||!data['Last dose taken (Time)']))missing.push('Last dose taken (วันที่และเวลา)');
+  if(data['ยาเดิม']==='มี'&&(!data['Last dose taken (Date)']||!data['Last dose taken (Time)']))missing.push('Last dose taken (วันที่และเวลา)');
+  if(String(data['Falling']??'').trim()===''&&(!editPtId||String(origP['Falling']??'').trim()!==''))missing.push('Falling score (การประเมิน Falling)');
   if(missing.length){toast('กรุณากรอก: '+missing.join(', '),true);return;}
   // ── Consult: ต้องตอบว่ามีแผนกที่ Consult หรือไม่ (ผู้ป่วยใหม่ หรือเมื่อมีการแก้ส่วนนี้) ถ้า Yes ต้องเลือกแผนกและแพทย์ให้ครบทุกแถว ──
   if(!editPtId||_consultDirty){
@@ -4159,6 +4199,7 @@ async function savePatient(){
     if(data['เหตุผลจำหน่าย']==='Refer'&&!data['เหตุผลที่ต้อง Refer']) mDC.push('เหตุผลที่ต้อง Refer');
     if(!data['รับยาเดิมก่อน D/C 24 ชม.']) mDC.push('ได้รับยาเดิมภายใน 24 ชม. (ใช่/ไม่)');
     else if(data['รับยาเดิมก่อน D/C 24 ชม.']==='ไม่'&&!data['เหตุผลไม่ได้รับยาเดิม']) mDC.push('เหตุผลที่ไม่ได้รับยาเดิม');
+    if(data['ยาเดิม']==='มี'&&!data['Last dose ส่งห้องยา']) mDC.push('เขียน Last dose ส่งห้องยาหรือไม่ (ใช่/ไม่)');
     if(mDC.length){toast('🚪 D/C: '+mDC.join(', '),true);return;}
     // บังคับกรอก End ของ IC ที่มี Start แต่ไม่มี End
     const icCheck=[
@@ -4174,9 +4215,12 @@ async function savePatient(){
     if(missingEnd.length){toast('⚠️ กรุณากรอกวันหยุด: '+missingEnd.join(', '),true);return;}
   }
   if(data['Admit (Date)']){
-    const dcDate=data['D/C (Date)']||new Date().toISOString().split('T')[0];
-    data['รวมวันนอน']=daysBetween(data['Admit (Date)'],dcDate);
+    data['รวมวันนอน']=losOf(data);
   }
+  // วันของอุปกรณ์: คำนวณใหม่จากวันที่เสมอ (ห้ามพิมพ์เอง)
+  [['Ventilator (Start)','Ventilator (End)','Vent. (day)'],['A-Line (Start)','A-Line (End)','A-Line (day)'],['C-Line (Start)','C-Line (End.)','C-Line (day)'],['IV (Start)','IV (End)','IV (day)'],['F/C (Start)','F/C (END)','F/C (day)'],['ICD (Start)','ICD (End)','ICD (day)'],['DL for HD (Start)','DL for HD (End)','DL for HD (day)']].forEach(([a,b,c])=>{
+    data[c]=data[a]?devDaysP(Object.assign({},data,{'สถานะ':dcMatch(data['เหตุผลจำหน่าย'],'carryover')?'ค้างเดือน':''}),a,b):'';
+  });
   if(dcMatch(data['เหตุผลจำหน่าย'],'carryover')) data['สถานะ']='ค้างเดือน';
   else data['สถานะ']=data['D/C (Date)']?'จำหน่ายแล้ว':'กำลัง admit';
   const occ=bedOccMap(editPtId),dupBed=data['เตียง']&&occ[String(data['เตียง']).trim()];
@@ -5184,7 +5228,7 @@ function getStats(pts){
   // รพ.ที่ส่งต่อบ่อยสุด
   const hospMap={};pts.filter(p=>dcMatch(p['เหตุผลจำหน่าย'],'refer')&&p['Ward/Hospital']).forEach(p=>{const h=(p['Ward/Hospital']||'').trim();if(h)hospMap[h]=(hospMap[h]||0)+1;});
   const top5ReferHosp=Object.entries(hospMap).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([name,count])=>({name,count}));
-  const days=pts.filter(p=>parseInt(p['รวมวันนอน'])>0).map(p=>parseInt(p['รวมวันนอน']));
+  const days=pts.map(p=>losOf(p)).filter(x=>x>0);   // คำนวณสดจากวัน Admit/D/C (ไม่ใช้ค่าที่บันทึกไว้ซึ่งอาจเก่า)
   const totalDays=days.reduce((a,b)=>a+b,0);
   const avgDaysPerPt=days.length?(totalDays/days.length).toFixed(1):0;
   const occupancyRate=totalDays?(totalDays/(TOTAL_BEDS*30)*100).toFixed(1):0;
@@ -5633,11 +5677,12 @@ function kxDailyNorm(a){
   const num=(v,lo,hi)=>{if(v===''||v===null||v===undefined)return null;const x=Number(v);return isFinite(x)&&x>=lo&&x<=hi?x:null;};
   const m={};
   (Array.isArray(a)?a:[]).forEach(x=>{if(!x||typeof x!=='object'||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.d||'')))return;
-    const e={d:String(x.d),cp:num(x.cp,0,50),cpot:num(x.cpot,0,8),ps:num(x.ps,0,10),by:String(x.by||'').slice(0,60)};
+    const e={d:String(x.d),cp:num(x.cp,0,50),cpot:num(x.cpot,0,8),ps:num(x.ps,0,10),br:num(x.br,6,23),by:String(x.by||'').slice(0,60)};
+    if(x.brd&&typeof x.brd==='object'){const bd={};KX_BR.forEach(it=>{const v=num(x.brd[it.k],1,it.o.length);if(v!==null)bd[it.k]=v;});if(Object.keys(bd).length)e.brd=bd;}
     const pn={};if(x.pn&&typeof x.pn==='object')KX_SHIFTS.forEach(h=>{const o=x.pn[h];if(o&&typeof o==='object'){const c=num(o.c,0,8),q=num(o.p,0,10);if(c!==null||q!==null)pn[h]={c,p:q};}});
     if(Object.keys(pn).length){e.pn=pn;e.cpot=null;e.ps=null;KX_SHIFTS.forEach(h=>{const o=pn[h];if(!o)return;if(o.c!==null&&(e.cpot===null||o.c>e.cpot)){e.cpot=o.c;e.cpotS=h;}if(o.p!==null&&(e.ps===null||o.p>e.ps)){e.ps=o.p;e.psS=h;}});}
     const sk={};if(x.sk&&typeof x.sk==='object')Object.keys(x.sk).forEach(h=>{if(/^((RASS|Pain):)?(ดึก|เช้า|บ่าย)$/.test(h)&&x.sk[h])sk[h]=String(x.sk[h]).slice(0,80);});if(Object.keys(sk).length)e.sk=sk;
-    if(e.cp===null&&e.cpot===null&&e.ps===null&&!e.sk)return;m[e.d]=e;});
+    if(e.cp===null&&e.cpot===null&&e.ps===null&&e.br===null&&!e.sk)return;m[e.d]=e;});
   return Object.keys(m).sort().map(q=>m[q]).slice(-KX_DAILY_MAX);
 }
 let _kxDtOld=null;   // ข้อมูลเดือนก่อน (ดูอย่างเดียว) — null = เดือนที่เปิดอยู่
@@ -5650,7 +5695,7 @@ function kxDtData(){
   rass.forEach(e=>{if(e.d){const o=g(e.d);if(o.rass===undefined||Math.abs(Number(e.v))>Math.abs(Number(o.rass))){o.rass=e.v;o.rassS=e.s||'';}addBy(e.d,e.by);}});
   vs.forEach(e=>{const d=String(e.t).slice(0,10);const o=g(d),h=kxShiftOf(String(e.t).slice(11,16));if(e.n!==null&&e.n!==undefined&&(o.news===undefined||e.n>o.news)){o.news=e.n;o.newsS=h;}if(e.sos!==null&&e.sos!==undefined&&(o.sos===undefined||e.sos>o.sos)){o.sos=e.sos;o.sosS=h;}addBy(d,e.by);});
   icd.forEach(e=>{const d=String(e.t).slice(0,10);const o=g(d);o.icd=(o.icd===undefined||e.n>o.icd)?e.n:o.icd;addBy(d,e.by);});
-  dl.forEach(e=>{const o=g(e.d);o.cp=e.cp;o.cpot=e.cpot;o.ps=e.ps;o.cpotS=e.cpotS||'';o.psS=e.psS||'';if(e.sk)o.sk=Object.keys(e.sk).map(h=>h+(e.sk[h]?' ('+e.sk[h]+')':'')).join(', ');addBy(e.d,e.by);});
+  dl.forEach(e=>{const o=g(e.d);o.cp=e.cp;o.cpot=e.cpot;o.ps=e.ps;o.br=e.br;o.cpotS=e.cpotS||'';o.psS=e.psS||'';if(e.sk)o.sk=Object.keys(e.sk).map(h=>h+(e.sk[h]?' ('+e.sk[h]+')':'')).join(', ');addBy(e.d,e.by);});
   return Object.keys(M).sort().map(d=>{const o=M[d];o.by=(o._by||[]).join(', ');return o;});
 }
 const KX_DT_ROWS=[
@@ -5661,6 +5706,7 @@ const KX_DT_ROWS=[
   {k:'cp',t:'VTE Caprini (เวรดึก)',f:v=>v,hi:v=>Number(v)>=5},
   {k:'cpot',t:'CPOT (0–8)',f:v=>v,hi:v=>Number(v)>=3},
   {k:'ps',t:'PS (0–10)',f:v=>v,hi:v=>Number(v)>=4},
+  {k:'br',t:'Braden (6–23)',f:v=>v,hi:v=>Number(v)<=12},
   {k:'sk',t:'เวรที่ไม่ได้ประเมิน',f:v=>v,hi:()=>false,small:true},
   {k:'by',t:'ผู้ประเมิน',f:v=>v,hi:()=>false,small:true}
 ];
@@ -5675,7 +5721,7 @@ function kxDtHtml(pt,page){
   <table style="border-collapse:collapse;width:100%;table-layout:fixed"><colgroup><col style="width:17%">${'<col style="width:8.3%">'.repeat(KX_DT_COLS)}</colgroup>
   <thead><tr><td style="${td};background:#fff59d;font-weight:700;text-align:left">การประเมิน</td>${cols.map(e=>`<td style="${td};background:#fff59d;font-weight:700">${e?'วันที่ '+dn(e.d)+'<br><span style="font-weight:400;font-size:9px;white-space:nowrap">'+_ht(kxDate(e.d))+'</span>':'วันที่ :'}</td>`).join('')}</tr></thead>
   <tbody>${KX_DT_ROWS.map(r=>`<tr><td style="${td};background:#eee;font-weight:700;text-align:left">${r.t}</td>${cols.map(e=>{const x=e?e[r.k]:undefined;const has=x!==undefined&&x!==null&&x!=='';return `<td style="${td};${has&&r.hi(x)?'color:#c62828;font-weight:700':''}${r.small?';font-size:8.5px;line-height:1.1;word-break:break-word':''}">${has?_ht(String(r.f(x)))+(e[r.k+'S']?'<br><span style="font-size:8px;font-weight:400;color:#444">('+_ht(e[r.k+'S'])+')</span>':''):''}</td>`;}).join('')}</tr>`).join('')}</tbody></table>
-  <div style="font-size:10px;margin-top:4px;color:#444">สีแดง = ควรเฝ้าระวัง (SOS ≥4 · NEWS2 ≥5 · RASS ±3 ขึ้นไป · ICDSC ≥4 · Caprini ≥5 · CPOT ≥3 · PS ≥4) · SOS/NEWS2/RASS/CPOT/PS = ค่าที่แย่สุดของวัน (วงเล็บ = เวร: ดึก 00–08 · เช้า 08–16 · บ่าย 16–24) · ICDSC ประเมินเวรบ่าย · VTE/Weaning ประเมินเวรดึก${pages>1?' · หน้า '+(pg+1)+'/'+pages:''}</div>`;
+  <div style="font-size:10px;margin-top:4px;color:#444">สีแดง = ควรเฝ้าระวัง (SOS ≥4 · NEWS2 ≥5 · RASS ±3 ขึ้นไป · ICDSC ≥4 · Caprini ≥5 · CPOT ≥3 · PS ≥4 · Braden ≤12) · SOS/NEWS2/RASS/CPOT/PS = ค่าที่แย่สุดของวัน (วงเล็บ = เวร: ดึก 00–08 · เช้า 08–16 · บ่าย 16–24) · ICDSC ประเมินเวรบ่าย · VTE/Weaning ประเมินเวรดึก${pages>1?' · หน้า '+(pg+1)+'/'+pages:''}</div>`;
 }
 // ป้าย "ยังไม่อัพเดต": เวรที่เพิ่งจบ (เช่น 08:00 → เวรดึก, 16:00 → เวรเช้า, 24:00 → เวรบ่าย) ยังไม่มีบันทึก V/S และไม่ได้กดข้าม
 function kxPendInfo(){
@@ -5743,6 +5789,7 @@ function kxDailyListHtml(listId,fields,heads,delFn){
   return '<div style="max-height:170px;overflow:auto"><table class="kx-tbl" style="text-align:left"><thead><tr><th>วันที่</th>'+heads.map(h=>'<th>'+h+'</th>').join('')+'<th>ผู้บันทึก</th><th></th></tr></thead><tbody>'+rows.slice().reverse().map(e=>'<tr><td>'+_ht(kxDate(e.d))+'</td>'+fields.map(f=>'<td>'+(e[f]===null?'-':e[f]+(e[f+'S']?' <span class="kx-sys">('+_ht(e[f+'S'])+')</span>':''))+'</td>').join('')+'<td>'+_ht(e.by||'-')+'</td><td><button type="button" class="btn btn-danger btn-sm" title="ลบรายการนี้" onclick="'+delFn+'(\''+e.d+'\')">✕</button></td></tr>').join('')+'</tbody></table></div>';
 }
 function kxDailyRefreshAll(){
+  const b=document.getElementById('kxBrList');if(b)b.innerHTML=kxDailyListHtml('kxBrList',['br'],['Braden'],'kxBrDel');
   const a=document.getElementById('kxPnList');if(a)a.innerHTML=kxDailyListHtml('kxPnList',['cpot','ps'],['CPOT','PS'],'kxPainDel');
   const c=document.getElementById('kxCpList');if(c)c.innerHTML=kxDailyListHtml('kxCpList',['cp'],['Caprini'],'kxCapDel');
   kxDtRefresh();
@@ -5770,6 +5817,42 @@ function kxPainView(k){
   if(!L.length)return '<span class="kx-empty">-</span>';
   const e=L[L.length-1],hi=(v,t)=>v!==null&&v>=t?'color:#c62828;font-weight:700':'font-weight:700';
   return (e.cpot!==null?'CPOT <span style="'+hi(e.cpot,3)+'">'+e.cpot+'</span> ':'')+(e.ps!==null?'PS <span style="'+hi(e.ps,4)+'">'+e.ps+'</span> ':'')+'<span class="kx-sys">('+_ht(kxDate(e.d))+(e.by?' · '+_ht(e.by):'')+')</span>'+(L.length>1?'<div style="margin-top:4px">'+L.slice(-7).map(x=>'<span class="kx-sys" style="margin-right:6px">'+_ht(kxDate(x.d))+': '+(x.cpot!==null?'C'+x.cpot:'')+(x.cpot!==null&&x.ps!==null?'/':'')+(x.ps!==null?'P'+x.ps:'')+'</span>').join('')+'</div>':'');
+}
+// ── Braden Scale (ความเสี่ยงแผลกดทับ) — 6 ด้าน รวม 6–23 ──
+const KX_BR=[
+ {k:'s',t:'Sensory perception (การรับรู้)',o:['1 ไม่ตอบสนองเลย / ไม่รู้สึกเจ็บ','2 ตอบสนองเฉพาะเมื่อเจ็บปวด','3 ตอบสนองต่อคำสั่งได้ แต่บอกความไม่สบายไม่ได้ทุกครั้ง','4 ไม่มีข้อจำกัด']},
+ {k:'m',t:'Moisture (ความเปียกชื้นของผิว)',o:['1 เปียกชื้นตลอดเวลา','2 เปียกชื้นบ่อย (ต้องเปลี่ยนผ้าอย่างน้อย 1 ครั้ง/เวร)','3 เปียกชื้นบางครั้ง (เปลี่ยนผ้าประมาณวันละ 1 ครั้ง)','4 ผิวแทบไม่เปียกชื้น']},
+ {k:'a',t:'Activity (กิจกรรม)',o:['1 อยู่บนเตียงตลอด','2 นั่งเก้าอี้ได้ เดินไม่ได้','3 เดินได้เป็นบางครั้ง','4 เดินได้บ่อย']},
+ {k:'o',t:'Mobility (การเคลื่อนไหว/เปลี่ยนท่า)',o:['1 ขยับตัวเองไม่ได้เลย','2 ขยับได้เล็กน้อย','3 ขยับได้บ้าง เปลี่ยนท่าเองได้บางส่วน','4 เปลี่ยนท่าได้เองไม่มีข้อจำกัด']},
+ {k:'n',t:'Nutrition (ภาวะโภชนาการ)',o:['1 แย่มาก (NPO / ได้สารน้ำอย่างเดียว / กินได้ ≤1/3 ของมื้อ)','2 ไม่เพียงพอ (กินได้ประมาณ 1/2 ของมื้อ หรืออาหารเหลวไม่ครบ)','3 เพียงพอ (กินได้มากกว่า 1/2 ของมื้อ หรือได้อาหารทางสายครบ)','4 ดีเยี่ยม (กินได้หมดแทบทุกมื้อ)']},
+ {k:'f',t:'Friction & shear (แรงเสียดสี/แรงเฉือน)',o:['1 เป็นปัญหา (ต้องช่วยเคลื่อนย้ายมาก / เกร็ง กระตุก)','2 มีปัญหาที่อาจเกิดขึ้น (ขยับแล้วเสียดสีกับเตียงบ้าง)','3 ไม่มีปัญหา']}
+];
+function kxBrRisk(t){return t<=9?['เสี่ยงสูงมาก','#b71c1c']:t<=12?['เสี่ยงสูง','#c62828']:t<=14?['เสี่ยงปานกลาง','#ef6c00']:t<=18?['เสี่ยงเล็กน้อย','#f9a825']:['ไม่เสี่ยง','#2e7d32'];}
+function kxBrEditor(){
+  return `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:4px"><input class="kx-in" type="date" id="kxBrD" value="${_ha(localToday())}" style="max-width:150px"><span class="kx-sys">ประเมินวันละ 1 ครั้ง</span></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px">${KX_BR.map(it=>`<div><div style="font-size:11px;font-weight:700">${it.t}</div><select class="kx-in" id="kxBr_${it.k}" onchange="kxBrCalc()" style="width:100%"><option value="">-- เลือก --</option>${it.o.map((x,i)=>`<option value="${i+1}">${_ht(x)}</option>`).join('')}</select></div>`).join('')}</div>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><b>รวม <span id="kxBrTot">-</span>/23</b> <span id="kxBrRisk" style="font-weight:700"></span><button type="button" class="btn btn-outline btn-sm" onclick="kxBrAdd()">➕ บันทึก</button></div>
+  <div id="kxBrList" style="margin-top:4px">${kxDailyListHtml('kxBrList',['br'],['Braden'],'kxBrDel')}</div>`;
+}
+function kxBrCalc(){let t=0,n=0;KX_BR.forEach(it=>{const v=Number((document.getElementById('kxBr_'+it.k)||{}).value);if(v){t+=v;n++;}});
+  const T=document.getElementById('kxBrTot'),R=document.getElementById('kxBrRisk');if(!T)return n===KX_BR.length?t:null;
+  T.textContent=n===KX_BR.length?t:'-';if(R){if(n===KX_BR.length){const r=kxBrRisk(t);R.textContent=r[0];R.style.color=r[1];}else R.textContent=n?'(เลือกให้ครบ 6 ด้าน)':'';}
+  return n===KX_BR.length?t:null;}
+function kxBrAdd(){
+  const d=(document.getElementById('kxBrD')||{}).value||'';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){toast('กรุณาระบุวันที่',true);return;}
+  if(d>localToday()){toast('วันที่ต้องไม่เป็นอนาคต',true);return;}
+  const tot=kxBrCalc();if(tot===null){toast('กรุณาเลือก Braden ให้ครบทั้ง 6 ด้าน',true);return;}
+  const brd={};KX_BR.forEach(it=>{brd[it.k]=Number(document.getElementById('kxBr_'+it.k).value);});
+  kxDailyUpsert(d,{br:tot,brd});KX_BR.forEach(it=>{const e=document.getElementById('kxBr_'+it.k);if(e)e.value='';});kxBrCalc();
+  kxDailyRefreshAll();toast('บันทึก Braden '+tot+' คะแนน วันที่ '+kxDate(d)+' แล้ว — อย่าลืมกด "บันทึก Kardex"');
+}
+function kxBrDel(d){kxDailyClear(d,['br','brd']);kxDailyRefreshAll();}
+function kxBrView(k){
+  const L=kxDailyNorm(k&&k.daily).filter(e=>e.br!==null);
+  if(!L.length)return '<span class="kx-empty">-</span>';
+  const e=L[L.length-1],r=kxBrRisk(e.br);
+  return '<b style="color:'+r[1]+'">'+e.br+' ('+r[0]+')</b> <span class="kx-sys">('+_ht(kxDate(e.d))+(e.by?' · '+_ht(e.by):'')+')</span>'+(L.length>1?'<div class="kx-sys" style="margin-top:4px">'+L.slice(-7).map(x=>kxDate(x.d)+': '+x.br).join(' · ')+'</div>':'');
 }
 // VTE Caprini
 function kxCapEditor(){
@@ -6697,6 +6780,7 @@ function buildKardexHtml(p,k,edit){
     ${kxSec(8,'RASS (ระดับความตื่น/สงบ)',edit?kxRassEditor(k):kxRassView(k))}
     ${kxSec(8,'Delirium (ICDSC) · ประเมินเวรบ่าย',edit?kxIcdEditor(p,k):kxIcdView(p,k),edit?'(ประเมินที่นี่ — บันทึกลงข้อมูลผู้ป่วยด้วย)':'')}
     ${kxSec(8,'Pain (CPOT / PS)',edit?kxPainEditor(k):kxPainView(k))}
+    ${kxSec(8,'Braden Scale (ความเสี่ยงแผลกดทับ)',edit?kxBrEditor():kxBrView(k),edit?'(ประเมินวันละ 1 ครั้ง ≤12 = เสี่ยงสูง)':'')}
     ${kxSec(8,'ประเมินรายวัน (SOS · NEWS2 · RASS · ICDSC · Caprini · CPOT/PS)',kxDtSection(edit))}
     ${kxSec(9,'Rehabilitation',kxNew('','rehab',k,edit,'การฟื้นฟู / กายภาพ',2).replace('<div class="kx-k"></div>',''))}
     ${kxSec(10,'ด้านจิต-สังคม',kxNew('','psych',k,edit,'ผู้ดูแล / ครอบครัว / อารมณ์ / เศรษฐานะ ฯลฯ',2).replace('<div class="kx-k"></div>',''))}
@@ -7290,7 +7374,7 @@ async function drawChartsForYear(year,selMonth,selPts,selStats){
   destroyChart('patType');dashCharts.patType=new Chart(document.getElementById('patTypeChart'),{type:'bar',data:{labels:types.length?types:['ไม่มีข้อมูล'],datasets:[{label:'จำนวน',data:types.length?types.map(t=>selStats.typeCount[t]||0):[0],backgroundColor:types.map((_,i)=>chartColors[i+1]||'#9e9e9e'),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{size:10}}},x:{ticks:{font:{size:9}}}}}});
   destroyChart('unplanReadmit');const _cc5=getChartColors();dashCharts.unplanReadmit=new Chart(document.getElementById('unplanReadmitChart'),{type:'bar',data:{labels:MONTHS_TH,datasets:[{label:'Unplanned ICU',data:up,backgroundColor:_cc5.c4,borderRadius:3},{label:'Re-admit ICU',data:ra,backgroundColor:_cc5.c3,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'top',labels:{font:{size:10},usePointStyle:true}}},scales:{y:{beginAtZero:true,ticks:{font:{size:10}}},x:{ticks:{font:{size:9}}}}}});
   const bins={'1-3':0,'4-7':0,'8-14':0,'15-21':0,'22-30':0,'31+':0};
-  selPts.forEach(p=>{const los=parseInt(p['รวมวันนอน'])||0;if(los>0){if(los<=3)bins['1-3']++;else if(los<=7)bins['4-7']++;else if(los<=14)bins['8-14']++;else if(los<=21)bins['15-21']++;else if(los<=30)bins['22-30']++;else bins['31+']++;}});
+  selPts.forEach(p=>{const los=losOf(p)||0;if(los>0){if(los<=3)bins['1-3']++;else if(los<=7)bins['4-7']++;else if(los<=14)bins['8-14']++;else if(los<=21)bins['15-21']++;else if(los<=30)bins['22-30']++;else bins['31+']++;}});
   destroyChart('losDistribution');const _cc6=getChartColors();dashCharts.losDistribution=new Chart(document.getElementById('losDistributionChart'),{type:'bar',data:{labels:Object.keys(bins),datasets:[{label:'จำนวน',data:Object.values(bins),backgroundColor:_cc6.c2,borderColor:_cc6.c1,borderWidth:1,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{size:10}}},x:{ticks:{font:{size:10}}}}}});
 }
 

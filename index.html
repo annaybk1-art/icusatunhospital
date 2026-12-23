@@ -322,6 +322,7 @@ td{padding:7px 7px;border-bottom:1px solid var(--theme-tbl-border);vertical-alig
 .msd-items{flex:1;overflow-y:auto;padding:4px 0}
 .msd-item{display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;font-size:13px;color:var(--gray700)}
 .msd-item:hover{background:var(--g50)}
+.msd-item.msd-hl{background:#c8e6c9;outline:1px solid #66bb6a}
 .msd-item input[type=checkbox]{width:15px;height:15px;accent-color:var(--g700);flex-shrink:0;cursor:pointer}
 .msd-item span{flex:1;line-height:1.3}
 .msd-footer{display:flex;gap:6px;padding:7px 8px;border-top:1px solid var(--g100);flex-shrink:0;justify-content:flex-end}
@@ -354,10 +355,11 @@ td{padding:7px 7px;border-bottom:1px solid var(--theme-tbl-border);vertical-alig
 
 /* sticky scrollbar ล่างจอ + sticky header */
 #sec-patients table thead th{position:sticky;top:0;z-index:4;background:linear-gradient(135deg,var(--page-primary-dark),var(--page-primary))}
-/* ตรึงคอลัมน์ # และ ชื่อ-สกุล เวลาเลื่อนตารางผู้ป่วยไปทางขวา */
+/* ตรึงคอลัมน์ # · เตียง · ชื่อ-สกุล เวลาเลื่อนตารางผู้ป่วยไปทางขวา */
 #sec-patients #ptTblWrap table th:nth-child(1),#sec-patients #ptTblWrap table td:nth-child(1){position:sticky;left:0;z-index:2}
-#sec-patients #ptTblWrap table th:nth-child(6),#sec-patients #ptTblWrap table td:nth-child(6){position:sticky;left:var(--ptL1,34px);z-index:2;box-shadow:2px 0 3px rgba(0,0,0,.18);white-space:nowrap}
-#sec-patients #ptTblWrap table thead th:nth-child(1),#sec-patients #ptTblWrap table thead th:nth-child(6){z-index:6}
+#sec-patients #ptTblWrap table th:nth-child(5),#sec-patients #ptTblWrap table td:nth-child(5){position:sticky;left:var(--ptL1,34px);z-index:2;white-space:nowrap}
+#sec-patients #ptTblWrap table th:nth-child(6),#sec-patients #ptTblWrap table td:nth-child(6){position:sticky;left:var(--ptL2,90px);z-index:2;box-shadow:2px 0 3px rgba(0,0,0,.18);white-space:nowrap}
+#sec-patients #ptTblWrap table thead th:nth-child(1),#sec-patients #ptTblWrap table thead th:nth-child(5),#sec-patients #ptTblWrap table thead th:nth-child(6){z-index:6}
 #ptScrollMirror{display:none}
 #ptScrollMirrorInner{display:none}
 /* ════ IN CHARGE ════ */
@@ -915,10 +917,10 @@ textarea.kx-in{overflow:hidden}
           <table>
             <thead><tr>
               <th>#</th><th>ลำดับปี</th><th>Admit</th><th>เวลา</th><th>เตียง</th><th>ชื่อ-สกุล</th><th>HN</th>
-              <th>อายุ</th><th>U/D</th><th>ยาเดิม</th><th>Last dose</th><th>Dx แรกรับ</th><th>แพทย์</th><th>ประเภท</th>
-              <th>D/C</th><th>วันนอน</th><th>เหตุผล DC</th><th>รับยาเดิม 24 ชม.</th><th>ผู้บันทึก D/C</th><th>Apache IV</th><th>Bedsore</th><th>Falling</th><th>CPR</th><th>Unplan CPR</th><th>Unplan ICU</th><th>Re-admit</th><th>สถานะ</th><th>จัดการ</th>
+              <th>อายุ</th><th>U/D</th><th>ยาเดิม</th><th>Last dose</th><th>Dx แรกรับ</th><th>Dx สุดท้าย</th><th>แพทย์</th><th>ประเภท</th>
+              <th>D/C</th><th>วันนอน</th><th>เหตุผล DC</th><th>รับยาเดิม 24 ชม.</th><th>ผู้บันทึก D/C</th><th>Apache IV</th><th>Bedsore</th><th>Falling</th><th>Braden</th><th>CPR</th><th>Unplan CPR</th><th>Unplan ICU</th><th>Re-admit</th><th>สถานะ</th><th>จัดการ</th>
             </tr></thead>
-            <tbody id="ptTbl"><tr><td colspan="22" class="loading-msg">กำลังโหลด...</td></tr></tbody>
+            <tbody id="ptTbl"><tr><td colspan="24" class="loading-msg">กำลังโหลด...</td></tr></tbody>
           </table>
         </div>
         <div class="pager">
@@ -1908,7 +1910,7 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('ope
 // ทุกครั้งที่ปล่อยเวอร์ชันใหม่: แก้ APP_VERSION ในไฟล์นี้ และ APP_LATEST_VERSION ใน Code.gs ให้เป็นเลขเดียวกัน
 // รูปแบบ 'YYYY-MM-DD.NN' (เทียบเป็นข้อความได้ — เวอร์ชันใหม่กว่าจะมีค่ามากกว่า)
 // ============================================================
-const APP_VERSION='2026-10-17.93';
+const APP_VERSION='2026-10-17.96';
 let _updateDismissedAt=0,_lastUpdateCheck=0;
 
 async function checkAppUpdate(force=false){
@@ -3228,6 +3230,7 @@ const PTX_COLS=[
  {k:'apache',t:'Apache IV',f:p=>p['Apache IV Score']},
  {k:'vent',t:'Ventilator',f:p=>p['Ventilator (Name)']},
  {k:'pi',t:'Bedsore',f:p=>{try{return (JSON.parse(p['Pressure Injury']||'[]')||[]).map(e=>e.grade||'').join(', ');}catch(e){return '';}}},
+ {k:'braden',t:'Braden',f:p=>p['Braden Score']},
  {k:'cpr',t:'CPR',f:p=>p['CPR']==='Yes'?'CPR':''},
  {k:'unCpr',t:'Unplanned CPR',f:p=>p['Unplanned CPR']},
  {k:'unIcu',t:'Unplanned ICU',f:p=>p['Unplanned ICU']},
@@ -3293,11 +3296,11 @@ function getRowClass(p){
   if(dcMatch(dc,'noconsent'))  return 'row-refuse';
   return 'row-normal';
 }
-function ptFreeze(){const w=document.getElementById('ptTblWrap'),t=w&&w.querySelector('thead th');if(t)w.style.setProperty('--ptL1',t.offsetWidth+'px');}
+function ptFreeze(){const w=document.getElementById('ptTblWrap'),h=w&&w.querySelectorAll('thead th');if(!h||h.length<6)return;const a=h[0].offsetWidth,b=h[4].offsetWidth;w.style.setProperty('--ptL1',a+'px');w.style.setProperty('--ptL2',(a+b)+'px');}
 window.addEventListener('resize',()=>{try{ptFreeze();}catch(e){}});
 function renderTbl(){
   const s=(_curPg-1)*pgSz,e=Math.min(s+pgSz,_filtPts.length),rows=_filtPts.slice(s,e);
-  if(!rows.length){document.getElementById('ptTbl').innerHTML=`<tr><td colspan="23" class="loading-msg">ไม่พบข้อมูล</td></tr>`;document.getElementById('pgInfo').textContent='ไม่พบข้อมูล';return;}
+  if(!rows.length){document.getElementById('ptTbl').innerHTML=`<tr><td colspan="25" class="loading-msg">ไม่พบข้อมูล</td></tr>`;document.getElementById('pgInfo').textContent='ไม่พบข้อมูล';return;}
   const m=parseInt(document.getElementById('fMonth').value),yr=parseInt(document.getElementById('fYear').value);
   
   // คำนวณลำดับปีงบ (ต.ค.-ก.ย.) เริ่ม1ใหม่ทุกต.ค.
@@ -3338,6 +3341,7 @@ function renderTbl(){
       <td style="text-align:center;font-size:11px">${p['ยาเดิม']||'-'}</td>
       <td style="text-align:center;font-size:10.5px;white-space:nowrap">${p['ยาเดิม']==='มี'&&p['Last dose taken (Date)']?fmtDate(p['Last dose taken (Date)'])+(p['Last dose taken (Time)']?' '+String(p['Last dose taken (Time)']).slice(0,5):''):'-'}</td>
       <td style="font-size:10.5px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer" title="${esc(p['Diagnosis แรกรับ'])}" onclick="alert('${esc(p['Diagnosis แรกรับ']||'-')}')">${String(p['Diagnosis แรกรับ']||'').substring(0,30)||'-'}</td>
+      <td style="font-size:10.5px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer" title="${esc(p['Diag สุดท้าย'])}" onclick="alert('${esc(p['Diag สุดท้าย']||'-')}')">${String(p['Diag สุดท้าย']||'').substring(0,30)||'-'}</td>
       <td style="font-size:10.5px;white-space:nowrap">${p['แพทย์เจ้าของไข้']||'-'}</td>
       <td>${p['ประเภทผู้ป่วย']||'-'}</td>
       <td style="white-space:nowrap">${fmtDate(p['D/C (Date)'])||'-'}</td>
@@ -3348,6 +3352,7 @@ function renderTbl(){
       <td style="text-align:center;font-weight:700;color:#c62828">${p['Apache IV Score']||'-'}</td>
       <td style="text-align:center;font-size:10px">${(()=>{try{const ev=JSON.parse(p['Pressure Injury']||'[]');return ev.length?ev.map(e=>e.grade||'').join(', '):'-';}catch(e){return '-';}})()}</td>
       <td>${fl?`<span class="${flC}">${fl}</span>`:'-'}</td>
+      <td style="text-align:center;font-size:11px">${(()=>{const b=p['Braden Score'];if(b===undefined||b==='')return '-';const r=kxBrRisk(Number(b));return '<b style="color:'+r[1]+'" title="'+r[0]+'">'+b+'</b>';})()}</td>
       <td style="text-align:center">${p['CPR']==='Yes'?'<span style="color:#c62828;font-weight:700">CPR</span>':'-'}</td>
       <td style="text-align:center;font-size:11px">${p['Unplanned CPR']==='ใช่'?'<span style="color:#c62828;font-weight:700">ใช่</span>':(p['Unplanned CPR']==='ไม่ใช่'?'ไม่ใช่':'-')}</td>
       <td style="text-align:center;font-size:11px">${p['Unplanned ICU']==='ใช่'?'<span style="color:#c62828;font-weight:700">ใช่</span>':(p['Unplanned ICU']==='ไม่ใช่'?'ไม่ใช่':'-')}</td>
@@ -3455,11 +3460,16 @@ function markBedOccupied(){   // เตียงที่มีผู้ป่�
 function openAdd(){editPtId=null;document.getElementById('modalTitle').textContent='เพิ่มผู้ป่วยใหม่';buildForm({});markBedOccupied();document.getElementById('ptModal').classList.add('open');}
 function openEdit(id,m,yr){const p=_pts.find(x=>(x.id||String(x._row))===id);if(!p)return;editPtId=id;document.getElementById('modalTitle').textContent='แก้ไขข้อมูลผู้ป่วย';buildForm(p);markBedOccupied();document.getElementById('ptModal').classList.add('open');}
 function closeModal(){document.getElementById('ptModal').classList.remove('open');}
-function switchTab(tid){document.querySelectorAll('.modal-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tid));document.querySelectorAll('.modal-panel').forEach(p=>p.classList.toggle('active',p.id===tid));}
+function switchTab(tid){if(tid==='tab-dc'){try{const st=document.getElementById('statusSel'),d=document.querySelector('#modalBd [name="D/C (Date)"]');if((st&&st.value==='จำหน่ายแล้ว')||(d&&d.value))dxFinalPrefill();}catch(e){}}document.querySelectorAll('.modal-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tid));document.querySelectorAll('.modal-panel').forEach(p=>p.classList.toggle('active',p.id===tid));}
 
+// ── Braden Score แรกรับ: กรอกคะแนนรวมเอง (6–23) เหมือน Falling — ระบบบอกระดับความเสี่ยงให้ ──
+function brRiskHint(v){const n=Number(v);if(v===''||v===null||v===undefined||!isFinite(n))return '';if(n<6||n>23)return '<span style="color:#c62828">คะแนนต้อง 6–23</span>';const r=kxBrRisk(n);return '<b style="color:'+r[1]+'">'+r[0]+'</b>';}
+function brRiskUpd(el){const h=document.getElementById('brRiskHint');if(h)h.innerHTML=brRiskHint(el.value);}
+function admToggle(){const d=document.getElementById('admInputs'),b=document.getElementById('admToggleBtn');if(!d)return;const open=d.style.display==='none';d.style.display=open?'block':'none';if(b)b.textContent=open?'🔽 ซ่อนช่องกรอกค่า':'🧮 คำนวณ Apache IV / คะแนนแรกรับ (กดเพื่อกรอกค่า)';if(open){try{admCalc();}catch(e){}d.scrollIntoView({block:'nearest'});}}
 function admSectionHtml(p,mode,req){
   p=p||{};const H=(name,key,kx)=>mode==='kardex'?'<input type="hidden" data-adm="'+key+'"'+(kx?' data-kx="'+kx+'"':'')+'>':'<input type="hidden" name="'+name+'" data-adm="'+key+'" value="'+_ha(String(p[name]||''))+'">';
   return `      <div class="fsec"><div class="fsec-title">คะแนนประเมินแรกรับ (กรอกค่า → คำนวณให้)${mode==='kardex'?(req?' <span class="req">* บังคับกรอกครั้งแรก</span>':''):''}</div>
+        ${mode==='form'?'<button type="button" id="admToggleBtn" class="btn btn-outline btn-sm" onclick="admToggle()" style="margin:2px 0 6px">🧮 คำนวณ Apache IV / คะแนนแรกรับ (กดเพื่อกรอกค่า)</button><div id="admInputs" style="display:none">':''}
         <div style="font-size:11px;color:#6b7280;margin-bottom:6px">กรอกเท่าที่มี — ช่องที่ซ้ำกัน (BT, HR, RR, SBP…) กรอกครั้งเดียวใช้คำนวณทุกคะแนน · ระบบเก็บเฉพาะคะแนนรวม</div>
         <div style="font-weight:700;font-size:12px;margin:4px 0">สัญญาณชีพแรกรับ (NEWS2 · SOS)</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:8px"><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">BT (°C)</div><input type="number" id="adm_tp" min="30" max="45" step="0.1" placeholder="°C" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">HR</div><input type="number" id="adm_hr" min="20" max="250" step="1" placeholder="ครั้ง/นาที" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">RR</div><input type="number" id="adm_rr" min="3" max="60" step="1" placeholder="ครั้ง/นาที" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">SBP</div><input type="number" id="adm_sb" min="40" max="300" step="1" placeholder="mmHg" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">DBP (หา MAP)</div><input type="number" id="adm_db" min="20" max="200" step="1" placeholder="mmHg" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">SpO₂ (%)</div><input type="number" id="adm_sp" min="50" max="100" step="1" placeholder="%" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"><label style="font-size:11px;display:flex;gap:4px;align-items:center;margin-top:4px"><input type="checkbox" id="adm_s2" onchange="admCalc()">Scale 2 (เป้า 88–92%)</label></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">O₂ ที่ใช้</div><select id="adm_ox" onchange="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"><option value="0">Air</option><option value="1">O₂</option></select></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">AVPU (NEWS2)</div><select id="adm_av" onchange="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"><option value="A">Alert</option><option value="C">Confusion (ใหม่)</option><option value="V">Voice</option><option value="P">Pain</option><option value="U">Unresponsive</option></select></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">ความรู้สึกตัว (SOS)</div><select id="adm_sc" onchange="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"><option value="">-- เลือก --</option><option value="0">ตื่นดี</option><option value="1a">สับสน</option><option value="1b">ซึม</option><option value="2">ซึมมาก</option><option value="3">ไม่รู้สึกตัว</option></select></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">ปัสสาวะ (mL)</div><input type="number" id="adm_ur" min="0" max="20000" step="10" placeholder="mL" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">ช่วงเวลา</div><select id="adm_urp" onchange="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"><option value="8">/ 8 ชม.</option><option value="1">/ 1 ชม.</option><option value="4">/ 4 ชม.</option><option value="24">/ วัน</option></select></div></div>
@@ -3472,6 +3482,7 @@ function admSectionHtml(p,mode,req){
           SOFA: <span id="adm_sofares"><span class="kx-sys">-</span></span><br>
           GCS: <span id="adm_gcsres"><span class="kx-sys">-</span></span>
         </div>
+        ${mode==='form'?'</div>':''}
         ${H('Kardex: NEWS2 แรกรับ','news2','news2Adm')}
         ${H('Kardex: SOFA แรกรับ','sofa','sofa')}${H('SOS Score','sos')}
         ${mode==='form'?`<div style="font-size:11px;color:#6b7280;margin-top:4px">ค่าที่บันทึกไว้เดิม: NEWS2 <b>${p['Kardex: NEWS2 แรกรับ']||'-'}</b> · SOFA <b>${p['Kardex: SOFA แรกรับ']||'-'}</b> · SOS <b>${p['SOS Score']||'-'}</b> · Apache IV <b>${p['Apache IV Score']||'-'}</b> (กดปุ่ม Apache ด้านล่าง ระบบจะเติมค่าที่กรอกไว้ให้) · Falling กรอกเองด้านบน</div>`:''}
@@ -3527,7 +3538,7 @@ function buildForm(p){
       return `<label class="msd-item"><input type="checkbox" value="${esc(tv)}" ${selArr.includes(tv)?'checked':''} onchange="msdChange('${id}','${name}')"><span>${esc(tv)}${isMissing?' <span style="color:#f59e0b;font-size:9px">(รออนุมัติ)</span>':''}</span></label>`;
     }).join('');
     const display=selArr.length?selArr.join(', '):'-- เลือกได้หลายตัว --';
-    return `<div class="msd-wrap" id="${id}"><div class="msd-btn" onclick="msdToggle('${id}')"><span class="msd-display" id="${id}-display">${display}</span><span class="msd-arrow">▾</span></div><div class="msd-list" id="${id}-list"><div class="msd-search"><input type="text" placeholder="🔍 ค้นหา..." oninput="msdFilter('${id}',this.value)" onclick="event.stopPropagation()"></div><div class="msd-items" id="${id}-items">${checks}</div><div class="msd-footer"><button type="button" class="btn btn-outline btn-sm" onclick="msdClear('${id}','${name}');event.stopPropagation()">ล้าง</button><button type="button" class="btn btn-outline btn-sm" onclick="quickAddToMsd('${optKey}','${id}','${name}');event.stopPropagation()">＋ เพิ่ม</button><button type="button" class="btn btn-primary btn-sm" onclick="msdClose('${id}');event.stopPropagation()">ตกลง</button></div></div><input type="hidden" name="${name}" id="${id}-hidden" value="${esc(String(valStr||''))}"></div>`;
+    return `<div class="msd-wrap" id="${id}"><div class="msd-btn" tabindex="0" onkeydown="msdBtnKey(event,'${id}')" onclick="msdToggle('${id}')"><span class="msd-display" id="${id}-display">${display}</span><span class="msd-arrow">▾</span></div><div class="msd-list" id="${id}-list"><div class="msd-search"><input type="text" placeholder="🔍 พิมพ์ค้นหา · ↑↓ เลือก · Enter ติ๊ก แล้วพิมพ์ต่อได้" oninput="msdFilter('${id}',this.value)" onkeydown="msdKey(event,'${id}','${optKey}','${name}')" onclick="event.stopPropagation()"></div><div class="msd-items" id="${id}-items">${checks}</div><div class="msd-footer"><button type="button" class="btn btn-outline btn-sm" onclick="msdClear('${id}','${name}');event.stopPropagation()">ล้าง</button><button type="button" class="btn btn-outline btn-sm" onclick="quickAddToMsd('${optKey}','${id}','${name}');event.stopPropagation()">＋ เพิ่ม</button><button type="button" class="btn btn-primary btn-sm" onclick="msdClose('${id}');event.stopPropagation()">ตกลง</button></div></div><input type="hidden" name="${name}" id="${id}-hidden" value="${esc(String(valStr||''))}"></div>`;
   };
   document.getElementById('modalTabs').innerHTML=MODAL_TABS.map((t,i)=>`<div class="modal-tab${i===0?' active':''}" data-tab="${t.id}" onclick="switchTab('${t.id}')">${t.label}</div>`).join('');
   const panels={
@@ -3592,6 +3603,9 @@ function buildForm(p){
         ${fg('วันที่ D/C',inp('D/C (Date)','date',p['D/C (Date)']?di(p['D/C (Date)']):''))}
         ${fg('เวลา D/C',inp('D/C (Time)','time',p['D/C (Time)']||''))}
         ${fg('เหตุผลจำหน่าย',`<select name="เหตุผลจำหน่าย" onchange="onDCReasonChange(this.value)">${['','...เลือก...',...DC_REASON].map((v,i)=>i===0?'':`<option value="${v}" ${p['เหตุผลจำหน่าย']===v?'selected':''}>${v}</option>`).join('')}</select>`)}
+        <div class="fg full"><label>Dx สุดท้าย <span class="req">*</span> <span class="auto-badge">ใส่ Dx แรกรับให้ก่อน แก้ได้</span></label>
+          ${multiSel('Diag สุดท้าย',o('diagnosis'),p['Diag สุดท้าย']||(isDC?p['Diagnosis แรกรับ']:''),'diagnosis')}
+        </div>
         <div id="causeOfDeathBox" class="fg" style="display:${p['เหตุผลจำหน่าย']==='Dead'?'block':'none'}">
           <label>สาเหตุการเสียชีวิต <span style="color:red">*</span></label>
           ${searchSelAdd('สาเหตุการเสียชีวิต',o('causeOfDeath'),'causeOfDeath',p['สาเหตุการเสียชีวิต']||'')}
@@ -3662,6 +3676,7 @@ function buildForm(p){
     'tab-assess':`
       <div class="fsec"><div class="fsec-title">การประเมินความเสี่ยง</div><div class="fgrid">
         ${fg('Falling score',inp('Falling','number',p['Falling']),'','บังคับกรอก (ถ้าไม่เสี่ยงใส่ 0)',true)}
+        ${fg('Braden score',inp('Braden Score','number',p['Braden Score'],'min="6" max="23" step="1" oninput="brRiskUpd(this)"')+'<div id="brRiskHint" style="font-size:12px;margin-top:3px">'+brRiskHint(p['Braden Score'])+'</div>','','บังคับกรอก (6–23)',true)}
       </div></div>
 ${admSectionHtml(p,'form',false)}`,
     'tab-infection':`
@@ -3685,7 +3700,7 @@ ${admSectionHtml(p,'form',false)}`,
     'ผู้บันทึก D/C','รวมวันนอน','Ventilator (Name)','Ventilator (Start)','Ventilator (End)',
     'Vent. (day)','A-Line (Start)','A-Line (End)','A-Line (day)','C-Line (Start)',
     'C-Line (End.)','C-Line (day)','F/C (Start)','F/C (END)','F/C (day)',
-    'ICD (Start)','ICD (End)','ICD (day)','DL for HD (Start)','DL for HD (End)','DL for HD (day)','Falling','APACHE II','Pain score',
+    'ICD (Start)','ICD (End)','ICD (day)','DL for HD (Start)','DL for HD (End)','DL for HD (day)','Falling','Braden Score','APACHE II','Pain score',
     'VAP','CAUTI','CLABSI','SSI','MDR','ชนิดของเชื้อที่พบ','ชนิดสิ่งส่งตรวจ',
     'CPR','Unplanned CPR','Palliative','มีแผนกที่ Consult','แผนกที่ Consult','แพทย์ที่ Consult','ผ่าตัด','จำนวนครั้งผ่าตัด','ชนิดการผ่าตัด','วันที่ผ่าตัด','Kardex',...KX_ALL_COLS,'แพ้ยา','ยา HD','SOS Score','ประเภทผู้ป่วย ICU',
     'การหายใจ','dxSpecialType','nurseInCharge','IV (Start)','IV (End)','IV (day)','หมายเหตุ',
@@ -3868,7 +3883,7 @@ function onPressureInjuryChange(v){const b=document.getElementById('piDateBox');
 function onUnplannedExtubChange(v){const b=document.getElementById('uextDateBox');if(b)b.style.display=v==='Yes'?'contents':'none';}
 function onMedErrorChange(v){const b=document.getElementById('meBox');if(b)b.style.display=v==='Yes'?'contents':'none';}
 
-function onDCReasonChange(v){
+function onDCReasonChange(v){try{dxFinalPrefill();}catch(e){}
   const deadBox=document.getElementById('causeOfDeathBox');
   const referBox=document.getElementById('referReasonBox');
   if(deadBox) deadBox.style.display=v==='Dead'?'block':'none';
@@ -3876,7 +3891,7 @@ function onDCReasonChange(v){
 }
 let _dcAutoSet=false;
 // กรอกวันที่ D/C → เปลี่ยนสถานะเป็น "จำหน่ายแล้ว" ให้เอง (จะได้ตรวจ D/C และวันหยุดอุปกรณ์ครบ) ; ล้างวันที่ → คืนเป็น "กำลัง admit" ถ้าระบบเป็นคนเปลี่ยนเอง
-function onDcDateChange(){
+function onDcDateChange(){try{dxFinalPrefill();}catch(e){}
   const d=document.querySelector('#modalBd [name="D/C (Date)"]'),st=document.getElementById('statusSel');
   if(!d||!st)return;
   if(d.value){
@@ -3889,6 +3904,16 @@ function initDcAutoStatus(){
   if(d)d.addEventListener('change',onDcDateChange);
 }
 function cprRefresh(){const c=document.querySelector('#ptModal [name="CPR"]'),b=document.getElementById('unCprBox');if(b)b.style.display=(c&&c.value==='Yes')?'block':'none';}
+// เริ่ม D/C: ถ้า Dx สุดท้ายยังว่าง ให้เอา Dx แรกรับมาใส่ให้ก่อน (แก้ไขได้)
+function dxFinalPrefill(){
+  const q=n=>document.querySelector('#modalBd [name="'+n+'"]');const f=q('Diag สุดท้าย'),a=q('Diagnosis แรกรับ');
+  if(!f||!a||String(f.value||'').trim()||!String(a.value||'').trim())return;
+  const id=f.id.replace(/-hidden$/,''),vals=a.value.split(',').map(v=>v.trim()).filter(Boolean),items=document.getElementById(id+'-items');if(!items)return;
+  vals.forEach(v=>{let cb=[...items.querySelectorAll('input[type=checkbox]')].find(c=>c.value===v);
+    if(!cb){const l=document.createElement('label');l.className='msd-item';l.innerHTML='<input type="checkbox" value="'+esc(v)+'" onchange="msdChange(\''+id+'\',\'Diag สุดท้าย\')"><span>'+esc(v)+'</span>';items.appendChild(l);cb=l.querySelector('input');}
+    cb.checked=true;});
+  msdChange(id,'Diag สุดท้าย');
+}
 function medRefresh(){
   const g=n=>document.querySelector('#ptModal [name="'+n+'"]');
   const has=g('ยาเดิม')&&g('ยาเดิม').value==='มี',no=g('รับยาเดิมก่อน D/C 24 ชม.')&&g('รับยาเดิมก่อน D/C 24 ชม.').value==='ไม่';
@@ -3899,7 +3924,7 @@ function medRefresh(){
   const no2=g('รับยาเดิมก่อน D/C 24 ชม.').value==='ไม่';
   if(w)w.style.display=no2?'block':'none';
 }
-function onStatusChange(val){const isDC=val==='จำหน่ายแล้ว';const n=document.getElementById('dcRequireNote');if(n)n.style.display=isDC?'block':'none';}
+function onStatusChange(val){const isDC=val==='จำหน่ายแล้ว';if(isDC)dxFinalPrefill();const n=document.getElementById('dcRequireNote');if(n)n.style.display=isDC?'block':'none';}
 
 // ตรวจสอบปี ค.ศ. ที่กรอกในช่อง date
 const VALID_YEAR_MIN = 2015;
@@ -4034,7 +4059,36 @@ function msdToggle(id){const l=document.getElementById(id+'-list');if(!l)return;
 function msdClose(id){const l=document.getElementById(id+'-list');if(l)l.classList.remove('open');}
 function msdChange(id,fieldName){const items=document.querySelectorAll(`#${CSS.escape(id)}-items input[type=checkbox]:checked`);const vals=Array.from(items).map(cb=>cb.value);const h=document.getElementById(id+'-hidden'),d=document.getElementById(id+'-display');if(h)h.value=vals.join(', ');if(d)d.textContent=vals.length?vals.join(', '):'-- เลือกได้หลายตัว --';}
 function msdClear(id){document.querySelectorAll(`#${CSS.escape(id)}-items input[type=checkbox]`).forEach(cb=>cb.checked=false);const h=document.getElementById(id+'-hidden'),d=document.getElementById(id+'-display');if(h)h.value='';if(d)d.textContent='-- เลือกได้หลายตัว --';}
-function msdFilter(id,q){document.querySelectorAll(`#${CSS.escape(id)}-items .msd-item`).forEach(item=>{const t=item.querySelector('span')?.textContent.toLowerCase()||'';item.style.display=t.includes(q.toLowerCase())?'':' none';});}
+function msdVisible(id){return [...document.querySelectorAll('#'+CSS.escape(id)+'-items .msd-item')].filter(i=>i.style.display!==' none'&&i.style.display!=='none');}
+function msdHl(id,idx){const v=msdVisible(id);document.querySelectorAll('#'+CSS.escape(id)+'-items .msd-hl').forEach(x=>x.classList.remove('msd-hl'));if(!v.length)return;idx=Math.max(0,Math.min(v.length-1,idx));v[idx].classList.add('msd-hl');v[idx].scrollIntoView({block:'nearest'});}
+function msdBtnKey(e,id){
+  if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'){e.preventDefault();msdToggle(id);return;}
+  if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const l=document.getElementById(id+'-list');if(l&&!l.classList.contains('open'))msdToggle(id);const inp=l&&l.querySelector('input[type=text]');if(inp){inp.value=e.key;msdFilter(id,inp.value);e.preventDefault();inp.focus();}}
+}
+function msdKey(e,id,optKey,name){
+  const inp=e.target;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const v=msdVisible(id),cur=v.findIndex(x=>x.classList.contains('msd-hl'));msdHl(id,e.key==='ArrowDown'?cur+1:(cur<0?0:cur-1));return;}
+  if(e.key==='Enter'){
+    e.preventDefault();e.stopPropagation();
+    const v=msdVisible(id),hl=v.find(x=>x.classList.contains('msd-hl'))||v[0];
+    if(hl){const cb=hl.querySelector('input[type=checkbox]');cb.checked=!cb.checked;msdChange(id,name);inp.value='';msdFilter(id,'');}
+    else if(inp.value.trim()&&optKey&&optKey!=='undefined'){addMsdValue(optKey,id,name,inp.value.trim());inp.value='';msdFilter(id,'');}
+    return;
+  }
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();msdClose(id);const b=document.querySelector('#'+CSS.escape(id)+' .msd-btn');if(b)b.focus();return;}
+  if(e.key==='Tab')msdClose(id);
+}
+// เพิ่มรายการใหม่จากข้อความที่พิมพ์ (กด Enter ตอนไม่มีรายการตรง) — ติ๊กให้เลย + ส่งเข้าคิวรออนุมัติ
+function addMsdValue(optKey,msdId,fieldName,text){
+  if(!_opts[optKey])_opts[optKey]=[];
+  if(!_opts[optKey].includes(text))_opts[optKey].push(text);
+  const itemsEl=document.getElementById(msdId+'-items');if(!itemsEl)return;
+  let cb=[...itemsEl.querySelectorAll('input[type=checkbox]')].find(c=>c.value===text);
+  if(!cb){const l=document.createElement('label');l.className='msd-item';l.innerHTML='<input type="checkbox" value="'+esc(text)+'" onchange="msdChange(\''+msdId+'\',\''+fieldName+'\')"><span>'+esc(text)+' <span style="color:#f57f17;font-size:9px">(รออนุมัติ)</span></span>';itemsEl.appendChild(l);cb=l.querySelector('input');
+    api('submitPendingOpt',{},{optKey,value:text,submittedBy:currentUser?.fullname||''}).then(()=>toast('เพิ่ม "'+text+'" แล้ว — ใช้ได้ทันที (รอ Admin อนุมัติ) ✓')).catch(()=>{});}
+  cb.checked=true;msdChange(msdId,fieldName);
+}
+function msdFilter(id,q){document.querySelectorAll(`#${CSS.escape(id)}-items .msd-item`).forEach(item=>{const t=item.querySelector('span')?.textContent.toLowerCase()||'';item.style.display=t.includes(q.toLowerCase())?'':' none';});msdHl(id,0);}
 function showInlinePrompt(label){
   return new Promise(resolve=>{
     const old=document.getElementById('inlinePromptBox');
@@ -4156,6 +4210,8 @@ async function savePatient(){
   });
   if(data['ยาเดิม']==='มี'&&(!data['Last dose taken (Date)']||!data['Last dose taken (Time)']))missing.push('Last dose taken (วันที่และเวลา)');
   if(String(data['Falling']??'').trim()===''&&(!editPtId||String(origP['Falling']??'').trim()!==''))missing.push('Falling score (การประเมิน Falling)');
+  if(!String(data['Braden Score']||'').trim()){if(!editPtId||String(origP['Braden Score']||'').trim()!=='')missing.push('Braden score');}
+  else if(!(Number(data['Braden Score'])>=6&&Number(data['Braden Score'])<=23)){toast('Braden score ต้องอยู่ระหว่าง 6–23',true);return;}
   if(missing.length){toast('กรุณากรอก: '+missing.join(', '),true);return;}
   // ── Consult: ต้องตอบว่ามีแผนกที่ Consult หรือไม่ (ผู้ป่วยใหม่ หรือเมื่อมีการแก้ส่วนนี้) ถ้า Yes ต้องเลือกแผนกและแพทย์ให้ครบทุกแถว ──
   if(!editPtId||_consultDirty){
@@ -4197,6 +4253,7 @@ async function savePatient(){
     // บังคับกรอกสาเหตุการเสียชีวิตเมื่อ Dead
     if(data['เหตุผลจำหน่าย']==='Dead'&&!data['สาเหตุการเสียชีวิต']) mDC.push('สาเหตุการเสียชีวิต');
     if(data['เหตุผลจำหน่าย']==='Refer'&&!data['เหตุผลที่ต้อง Refer']) mDC.push('เหตุผลที่ต้อง Refer');
+    if(!String(data['Diag สุดท้าย']||'').trim()) mDC.push('Dx สุดท้าย');
     if(!data['รับยาเดิมก่อน D/C 24 ชม.']) mDC.push('ได้รับยาเดิมภายใน 24 ชม. (ใช่/ไม่)');
     else if(data['รับยาเดิมก่อน D/C 24 ชม.']==='ไม่'&&!data['เหตุผลไม่ได้รับยาเดิม']) mDC.push('เหตุผลที่ไม่ได้รับยาเดิม');
     if(data['ยาเดิม']==='มี'&&!data['Last dose ส่งห้องยา']) mDC.push('เขียน Last dose ส่งห้องยาหรือไม่ (ใช่/ไม่)');
@@ -6127,7 +6184,7 @@ function kxMsd(key,optKey,valCsv,attr,fixed){
   const sel=String(valCsv==null?'':valCsv).split(',').map(v=>v.trim()).filter(Boolean);
   const extra=sel.filter(v=>arr.indexOf(v)<0);                    // ค่าที่เคยพิมพ์เองแต่ไม่อยู่ในรายการ: คงไว้ (ติ๊กอยู่) ข้อมูลเดิมไม่หาย
   const checks=arr.concat(extra).map(v=>`<label class="msd-item"><input type="checkbox" value="${_ha(v)}" ${sel.indexOf(v)>=0?'checked':''} onchange="msdChange('${id}','${key}')"><span>${_ht(v)}${extra.indexOf(v)>=0?' <span style="color:#f59e0b;font-size:9px">(ไม่อยู่ในรายการ)</span>':''}</span></label>`).join('');
-  return `<div class="msd-wrap" id="${id}"><div class="msd-btn" onclick="msdToggle('${id}')"><span class="msd-display" id="${id}-display">${_ht(sel.length?sel.join(', '):'-- เลือกได้หลายตัว --')}</span><span class="msd-arrow">▾</span></div><div class="msd-list" id="${id}-list"><div class="msd-search"><input type="text" placeholder="🔍 ค้นหา..." oninput="msdFilter('${id}',this.value)" onclick="event.stopPropagation()"></div><div class="msd-items" id="${id}-items">${checks}</div><div class="msd-footer"><button type="button" class="btn btn-outline btn-sm" onclick="msdClear('${id}','${key}');event.stopPropagation()">ล้าง</button>${fixed?'':`<button type="button" class="btn btn-outline btn-sm" onclick="quickAddToMsd('${optKey}','${id}','${key}');event.stopPropagation()">＋ เพิ่ม</button>`}<button type="button" class="btn btn-primary btn-sm" onclick="msdClose('${id}');event.stopPropagation()">ตกลง</button></div></div><input type="hidden" id="${id}-hidden" ${attr||''} value="${_ha(sel.join(', '))}"></div>`;
+  return `<div class="msd-wrap" id="${id}"><div class="msd-btn" tabindex="0" onkeydown="msdBtnKey(event,'${id}')" onclick="msdToggle('${id}')"><span class="msd-display" id="${id}-display">${_ht(sel.length?sel.join(', '):'-- เลือกได้หลายตัว --')}</span><span class="msd-arrow">▾</span></div><div class="msd-list" id="${id}-list"><div class="msd-search"><input type="text" placeholder="🔍 พิมพ์ค้นหา · ↑↓ เลือก · Enter ติ๊ก แล้วพิมพ์ต่อได้" oninput="msdFilter('${id}',this.value)" onkeydown="msdKey(event,'${id}','${optKey}','${key}')" onclick="event.stopPropagation()"></div><div class="msd-items" id="${id}-items">${checks}</div><div class="msd-footer"><button type="button" class="btn btn-outline btn-sm" onclick="msdClear('${id}','${key}');event.stopPropagation()">ล้าง</button>${fixed?'':`<button type="button" class="btn btn-outline btn-sm" onclick="quickAddToMsd('${optKey}','${id}','${key}');event.stopPropagation()">＋ เพิ่ม</button>`}<button type="button" class="btn btn-primary btn-sm" onclick="msdClose('${id}');event.stopPropagation()">ตกลง</button></div></div><input type="hidden" id="${id}-hidden" ${attr||''} value="${_ha(sel.join(', '))}"></div>`;
 }
 document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.msd-wrap'))document.querySelectorAll('.msd-list.open').forEach(l=>l.classList.remove('open'));});
 // ── Kardex แก้ข้อมูลของระบบได้ (เตียง ยา HD ผ่าตัด แผลกดทับ ICDSC การติดเชื้อ SOS): ส่งเฉพาะคอลัมน์ที่เปลี่ยนจริงในรอบแก้ไขนี้ (กันเขียนทับค่าที่คนอื่นเพิ่งแก้ที่ฟอร์มผู้ป่วย) ──

@@ -60,6 +60,8 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:'Sarabun',sans-serif;background:var(--theme-bg);color:var(--gray800);min-height:100vh}
 .row-admit td{background:#fff9c4!important}
+.row-draft td{background:#fff3c4!important}
+.row-draft td:nth-child(5),.row-draft td:nth-child(6){background:#ffe082!important;color:#4e342e}
 .row-carryover td{background:#e8eaf6!important}
 .row-dead td{background:#ffcdd2!important}
 .row-refer td{background:#bbdefb!important}
@@ -1878,7 +1880,7 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('ope
 // ทุกครั้งที่ปล่อยเวอร์ชันใหม่: แก้ APP_VERSION ในไฟล์นี้ และ APP_LATEST_VERSION ใน Code.gs ให้เป็นเลขเดียวกัน
 // รูปแบบ 'YYYY-MM-DD.NN' (เทียบเป็นข้อความได้ — เวอร์ชันใหม่กว่าจะมีค่ามากกว่า)
 // ============================================================
-const APP_VERSION='2026-10-17.112';
+const APP_VERSION='2026-10-17.113';
 // เทียบเลขเวอร์ชัน 'YYYY-MM-DD.NN' แบบตัวเลข (เทียบเป็นข้อความผิด: '.99' จะมากกว่า '.100')
 function verCmp(a,b){const f=v=>{const m=String(v||'').match(/^(\d{4}-\d{2}-\d{2})(?:\.(\d+))?/);return m?[m[1],parseInt(m[2]||'0',10)]:['',0];};const x=f(a),y=f(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1];}
 let _updateDismissedAt=0,_lastUpdateCheck=0;
@@ -3301,7 +3303,7 @@ function renderTbl(){
     const pid=p.id||String(p._row);
     const isCarryover=p['การรับ']==='ยกมา'||p['การรับ']==='ยกยอด'||dcMatch(dc,'carryover');
     const yearSeq=isDr?'<span style="color:#8a6100;font-size:10px">ร่าง</span>':isCarriedIn(p)?'<span style="color:#9ca3af;font-size:10px">ค้าง</span>':`<b style="color:#1565c0">${yearSeqMap[p.id||p['HN']+p['Admit (Date)']]||'-'}</b>`;
-    return `<tr class="${isDr?'':getRowClass(p)}"${isDr?' style="background:#fffde7"':''}>
+    return `<tr class="${isDr?'row-draft':getRowClass(p)}">
       <td style="color:#9ca3af">${s+i+1}</td>
       <td style="text-align:center">${yearSeq}</td>
       <td style="white-space:nowrap">${fmtDate(p['Admit (Date)'])}</td>

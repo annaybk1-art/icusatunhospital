@@ -1878,7 +1878,7 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('ope
 // ทุกครั้งที่ปล่อยเวอร์ชันใหม่: แก้ APP_VERSION ในไฟล์นี้ และ APP_LATEST_VERSION ใน Code.gs ให้เป็นเลขเดียวกัน
 // รูปแบบ 'YYYY-MM-DD.NN' (เทียบเป็นข้อความได้ — เวอร์ชันใหม่กว่าจะมีค่ามากกว่า)
 // ============================================================
-const APP_VERSION='2026-10-17.107';
+const APP_VERSION='2026-10-17.108';
 // เทียบเลขเวอร์ชัน 'YYYY-MM-DD.NN' แบบตัวเลข (เทียบเป็นข้อความผิด: '.99' จะมากกว่า '.100')
 function verCmp(a,b){const f=v=>{const m=String(v||'').match(/^(\d{4}-\d{2}-\d{2})(?:\.(\d+))?/);return m?[m[1],parseInt(m[2]||'0',10)]:['',0];};const x=f(a),y=f(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1];}
 let _updateDismissedAt=0,_lastUpdateCheck=0;
@@ -3776,8 +3776,8 @@ function buildForm(p){
       <div class="fsec"><div class="fsec-title">การประเมินความเสี่ยง</div><div class="fgrid">
         ${fg('Falling score',inp('Falling','number',p['Falling']),'','บังคับกรอก (ถ้าไม่เสี่ยงใส่ 0)',true)}
         ${fg('Braden score',inp('Braden Score','number',p['Braden Score'],'min="6" max="23" step="1" oninput="brRiskUpd(this)"')+'<div id="brRiskHint" style="font-size:12px;margin-top:3px">'+brRiskHint(p['Braden Score'])+'</div>','','บังคับกรอก (6–23)',true)}
-        ${fg('SOS Score',inp('SOS Score','number',p['SOS Score'],'min="0" max="20" step="1"'),'','กรอกคะแนนเอง (ถ้ามี)')}
-        ${fg('Pressure sore (แผลกดทับ)',`<select name="Pressure sore" onchange="ptPiToggle()" style="width:100%;max-width:240px"><option value="">-- เลือก --</option><option value="มี"${ptPiHas(p)==='มี'?' selected':''}>มี</option><option value="ไม่มี"${ptPiHas(p)==='ไม่มี'?' selected':''}>ไม่มี</option></select>`,'','')}
+        ${fg('SOS Score',inp('SOS Score','number',p['SOS Score'],'min="0" max="20" step="1"'),'','บังคับกรอก (ถ้าไม่มีความเสี่ยงใส่ 0)',true)}
+        ${fg('Pressure sore (แผลกดทับ)',`<select name="Pressure sore" onchange="ptPiToggle()" style="width:100%;max-width:240px"><option value="">-- เลือก --</option><option value="มี"${ptPiHas(p)==='มี'?' selected':''}>มี</option><option value="ไม่มี"${ptPiHas(p)==='ไม่มี'?' selected':''}>ไม่มี</option></select>`,'','บังคับเลือก มี / ไม่มี',true)}
         <div class="fg full" id="ptPiBox" style="display:${ptPiHas(p)==='มี'?'block':'none'}"><label>รายละเอียดแผลกดทับ <span class="req">*</span> <span class="auto-badge">เกรด + วันที่พบ</span></label>
           <div id="ptPiList">${ptPiRows(p).map(ptPiRowHtml).join('')}</div>
           <button type="button" class="btn btn-outline btn-sm" onclick="ptPiAdd()">➕ เพิ่มแผลกดทับ</button>
@@ -4322,6 +4322,8 @@ async function savePatient(){
   if(String(data['Falling']??'').trim()===''&&strictReq)missing.push('Falling score (การประเมิน Falling)');
   if(!String(data['Braden Score']||'').trim()){if(strictReq)missing.push('Braden score');}
   else if(!(Number(data['Braden Score'])>=6&&Number(data['Braden Score'])<=23)){toast('Braden score ต้องอยู่ระหว่าง 6–23',true);return;}
+  if(strictReq&&String(data['SOS Score']??'').trim()==='')missing.push('SOS Score');
+  if(strictReq&&!data['Pressure sore'])missing.push('Pressure sore (มี/ไม่มี)');
   if(data['Pressure sore']==='มี'&&!data['Pressure Injury'])missing.push('แผลกดทับ: เกรดและวันที่พบ');
   if(missing.length){toast('กรุณากรอก: '+missing.join(', '),true);return;}
   // ── Consult: ต้องตอบว่ามีแผนกที่ Consult หรือไม่ (ผู้ป่วยใหม่ หรือเมื่อมีการแก้ส่วนนี้) ถ้า Yes ต้องเลือกแผนกและแพทย์ให้ครบทุกแถว ──

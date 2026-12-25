@@ -68,7 +68,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--theme-bg);color:var(--gra
 .row-refuse td{background:#e1bee7!important}
 .row-normal td{background:#fff!important}
 /* CONFIG */
-#configPage{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#e8f5e9,#c8e6c9);padding:16px}
+#configPage{display:none!important}
 .config-box{background:white;border-radius:16px;padding:28px 24px;width:100%;max-width:480px;box-shadow:0 16px 48px rgba(0,0,0,.12)}
 .config-box h2{font-size:16px;font-weight:700;color:#1b5e20;margin-bottom:6px}
 .config-box p{font-size:12px;color:#555;margin-bottom:16px;line-height:1.6}
@@ -594,25 +594,8 @@ textarea.kx-in{overflow:hidden}
 </head>
 <body>
 
-<!-- CONFIG -->
-<div id="configPage">
-  <div class="config-box">
-    <h2>⚙️ ตั้งค่า Google Apps Script URL</h2>
-    <p>กรอก URL ของ Web App ที่ได้จากการ Deploy Google Apps Script</p>
-    <div class="steps">
-      <b>วิธีรับ URL:</b><br>
-      1. เปิด Google Sheet → Extensions → Apps Script<br>
-      2. วางโค้ด Code.gs → Save<br>
-      3. Deploy → New Deployment → Web App<br>
-      4. Execute as: <b>Me</b> | Who has access: <b>Anyone</b><br>
-      5. Deploy → Copy URL แล้ววางด้านล่าง
-    </div>
-    <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/xxxxxxx/exec">
-    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:8px" onclick="saveApiUrl()">💾 บันทึกและเริ่มใช้งาน</button>
-    <button class="btn btn-outline" style="width:100%;justify-content:center;font-size:12px" onclick="testUrl()">🔗 ทดสอบการเชื่อมต่อ</button>
-    <div id="testResult" style="margin-top:8px;font-size:12px;display:none;padding:8px;border-radius:6px"></div>
-  </div>
-</div>
+<!-- ไม่มีหน้าตั้งค่า URL แล้ว: ใช้ _DEFAULT_URL ในสคริปต์ (คงองค์ประกอบนี้ไว้ซ่อนเพื่อให้โค้ดเดิมอ้างอิงได้) -->
+<div id="configPage" style="display:none"></div>
 
 <!-- LOGIN -->
 <div id="loginPage">
@@ -1797,25 +1780,6 @@ const _DEFAULT_URL='https://script.google.com/macros/s/AKfycbxQ95CItwSPxQmVonwgO
 let API_URL = _DEFAULT_URL;
 localStorage.setItem('icu_api_url',_DEFAULT_URL);
 
-function saveApiUrl(){
-  const url=document.getElementById('apiUrlInput').value.trim();
-  if(!url){alert('กรุณากรอก URL');return;}
-  if(!url.startsWith('https://script.google.com')){alert('URL ไม่ถูกต้อง');return;}
-  API_URL=url; localStorage.setItem('icu_api_url',url);
-  showLogin(); toast('บันทึก URL สำเร็จ ✓');
-}
-async function testUrl(){
-  const url=document.getElementById('apiUrlInput').value.trim();
-  const r=document.getElementById('testResult');
-  if(!url){alert('กรุณากรอก URL ก่อน');return;}
-  r.style.display='block';r.style.background='#fff3cd';r.style.color='#856404';r.textContent='⏳ กำลังทดสอบ...';
-  try{
-    const res=await fetch(url+'?action=init',{method:'GET',redirect:'follow'});
-    const j=await res.json();
-    if(j.ok){r.style.background='#d4edda';r.style.color='#155724';r.textContent='✅ เชื่อมต่อสำเร็จ!';}
-    else{r.style.background='#f8d7da';r.style.color='#721c24';r.textContent='❌ Error: '+j.error;}
-  }catch(e){r.style.background='#f8d7da';r.style.color='#721c24';r.textContent='❌ เชื่อมต่อไม่ได้';}
-}
 function togglePw(inputId, btn){
   const inp=document.getElementById(inputId);
   if(!inp) return;
@@ -1856,7 +1820,7 @@ async function doChangePwd(){
   }finally{hideLoad();}
 }
 
-function showConfig(){document.getElementById('configPage').style.display='flex';document.getElementById('loginPage').style.display='none';document.getElementById('registerPage').style.display='none';document.getElementById('appPage').style.display='none';document.getElementById('apiUrlInput').value=API_URL;document.querySelector('.bottom-nav').style.display='none';}
+function showConfig(){showLogin();}
 function showLogin(){document.getElementById('configPage').style.display='none';document.getElementById('loginPage').style.display='flex';document.getElementById('registerPage').style.display='none';document.getElementById('changePwdPage').style.display='none';document.getElementById('appPage').style.display='none';document.querySelector('.bottom-nav').style.display='none';}
 function showRegister(){document.getElementById('configPage').style.display='none';document.getElementById('loginPage').style.display='none';document.getElementById('registerPage').style.display='flex';document.getElementById('changePwdPage').style.display='none';document.getElementById('appPage').style.display='none';document.getElementById('regErr').style.display='none';document.querySelector('.bottom-nav').style.display='none';}
 
@@ -1911,7 +1875,7 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('ope
 // ทุกครั้งที่ปล่อยเวอร์ชันใหม่: แก้ APP_VERSION ในไฟล์นี้ และ APP_LATEST_VERSION ใน Code.gs ให้เป็นเลขเดียวกัน
 // รูปแบบ 'YYYY-MM-DD.NN' (เทียบเป็นข้อความได้ — เวอร์ชันใหม่กว่าจะมีค่ามากกว่า)
 // ============================================================
-const APP_VERSION='2026-10-17.102';
+const APP_VERSION='2026-10-17.103';
 let _updateDismissedAt=0,_lastUpdateCheck=0;
 
 async function checkAppUpdate(force=false){
@@ -2223,7 +2187,7 @@ window.onload=async function(){
   setupYears();
   const sess=JSON.parse(sessionStorage.getItem('icu_sess')||'null');
   // เซสชันเก่าที่ไม่มีบัตรผ่าน (ล็อกอินก่อนอัปเดตเวอร์ชันนี้) ใช้ต่อไม่ได้ → ล้างแล้วให้ล็อกอินใหม่
-  if(sess&&sess.exp>Date.now()&&sess.user&&sess.user.token){currentUser=sess.user;await loadOpts();await loadThemeFromServer();await loadMarqueeFromServer();if(!currentUser)return;showApp(sess.user);}
+  if(sess&&sess.exp>Date.now()&&sess.user&&sess.user.token){currentUser=sess.user;try{await loadOpts();await loadThemeFromServer();await loadMarqueeFromServer();}catch(e){}if(!currentUser)return;showApp(sess.user);}
   else{if(sess)sessionStorage.removeItem('icu_sess');showLogin();}
 };
 
@@ -2629,7 +2593,6 @@ function showSec(name,el){
   if(name==='users') renderUsers();
   if(name==='opts'){ renderOpts(); loadMarqueeFromServer(); loadNewsBoardSettings();
     setTimeout(()=>{
-      const el=document.getElementById('optsApiUrl');if(el)el.value=API_URL;
       const t=_opts['adminTelegramToken'];const c=_opts['adminTelegramChatId'];
       const te=document.getElementById('adminTelegramToken');const ce=document.getElementById('adminTelegramChatId');
       if(te&&t) te.value=Array.isArray(t)?t[0]:t;
@@ -4940,16 +4903,6 @@ async function saveAdminTelegram(){
     toast('✅ บันทึก Telegram Admin สำเร็จ');
   }catch(e){toast('⚠️ '+e.message,true);}
   finally{hideLoad();}
-}
-
-function saveApiUrlFromOpts(){
-  const url=document.getElementById('optsApiUrl').value.trim();
-  if(!url){toast('กรุณากรอก URL',true);return;}
-  if(!url.startsWith('https://')){toast('URL ไม่ถูกต้อง',true);return;}
-  API_URL=url;
-  localStorage.setItem('icu_api_url',url);
-  toast('✅ บันทึก URL สำเร็จ กำลัง reload...');
-  setTimeout(()=>location.reload(),1500);
 }
 
 function renderOpts(){

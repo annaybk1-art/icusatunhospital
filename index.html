@@ -1878,7 +1878,7 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('ope
 // ทุกครั้งที่ปล่อยเวอร์ชันใหม่: แก้ APP_VERSION ในไฟล์นี้ และ APP_LATEST_VERSION ใน Code.gs ให้เป็นเลขเดียวกัน
 // รูปแบบ 'YYYY-MM-DD.NN' (เทียบเป็นข้อความได้ — เวอร์ชันใหม่กว่าจะมีค่ามากกว่า)
 // ============================================================
-const APP_VERSION='2026-10-17.108';
+const APP_VERSION='2026-10-17.109';
 // เทียบเลขเวอร์ชัน 'YYYY-MM-DD.NN' แบบตัวเลข (เทียบเป็นข้อความผิด: '.99' จะมากกว่า '.100')
 function verCmp(a,b){const f=v=>{const m=String(v||'').match(/^(\d{4}-\d{2}-\d{2})(?:\.(\d+))?/);return m?[m[1],parseInt(m[2]||'0',10)]:['',0];};const x=f(a),y=f(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1];}
 let _updateDismissedAt=0,_lastUpdateCheck=0;
@@ -3560,7 +3560,7 @@ function brRiskUpd(el){const h=document.getElementById('brRiskHint');if(h)h.inne
 function admToggle(){const d=document.getElementById('admInputs'),b=document.getElementById('admToggleBtn');if(!d)return;const open=d.style.display==='none';d.style.display=open?'block':'none';if(b)b.textContent=open?'🔽 ซ่อนช่องกรอกค่า':'🧮 คำนวณ Apache IV / คะแนนแรกรับ (กดเพื่อกรอกค่า)';if(open){try{admCalc();}catch(e){}d.scrollIntoView({block:'nearest'});}}
 function admSectionHtml(p,mode,req,pre){
   p=p||{};pre=pre||{};const H=(name,key,kx)=>mode==='kardex'?'<input type="hidden" data-adm="'+key+'"'+(kx?' data-kx="'+kx+'"':'')+' value="'+_ha(String(pre[key]==null?'':pre[key]))+'">':'<input type="hidden" name="'+name+'" data-adm="'+key+'" value="'+_ha(String(p[name]||''))+'">';
-  return `      <div class="fsec"><div class="fsec-title">คะแนนประเมินแรกรับ (กรอกค่า → คำนวณให้)${mode==='kardex'?(req?' <span class="req">* บังคับกรอกครั้งแรก</span>':''):''}</div>
+  return `      <div class="fsec"><div class="fsec-title">คะแนนประเมินแรกรับ (กรอกค่า → คำนวณให้)${mode==='kardex'?(req?' <span class="req">*</span>':''):''}</div>
         <div style="font-size:11px;color:#6b7280;margin-bottom:6px">กรอกเท่าที่มี — ช่องที่ซ้ำกัน (BT, HR, RR, SBP…) กรอกครั้งเดียวใช้คำนวณทุกคะแนน · ระบบเก็บเฉพาะคะแนนรวม</div>
         <div style="font-weight:700;font-size:12px;margin:4px 0">สัญญาณชีพแรกรับ (NEWS2 · SOS)</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:8px"><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">BT (°C)</div><input type="number" id="adm_tp" min="30" max="45" step="0.1" placeholder="°C" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">HR</div><input type="number" id="adm_hr" min="20" max="250" step="1" placeholder="ครั้ง/นาที" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">RR</div><input type="number" id="adm_rr" min="3" max="60" step="1" placeholder="ครั้ง/นาที" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">SBP</div><input type="number" id="adm_sb" min="40" max="300" step="1" placeholder="mmHg" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">DBP (หา MAP)</div><input type="number" id="adm_db" min="20" max="200" step="1" placeholder="mmHg" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">SpO₂ (%)</div><input type="number" id="adm_sp" min="50" max="100" step="1" placeholder="%" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"><label style="font-size:11px;display:flex;gap:4px;align-items:center;margin-top:4px"><input type="checkbox" id="adm_s2" onchange="admCalc()">Scale 2 (เป้า 88–92%)</label></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">O₂ ที่ใช้</div><select id="adm_ox" onchange="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"><option value="0">Air</option><option value="1">O₂</option></select></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">AVPU (NEWS2)</div><select id="adm_av" onchange="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"><option value="A">Alert</option><option value="C">Confusion (ใหม่)</option><option value="V">Voice</option><option value="P">Pain</option><option value="U">Unresponsive</option></select></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">ความรู้สึกตัว (SOS)</div><select id="adm_sc" onchange="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"><option value="">-- เลือก --</option><option value="0">ตื่นดี</option><option value="1a">สับสน</option><option value="1b">ซึม</option><option value="2">ซึมมาก</option><option value="3">ไม่รู้สึกตัว</option></select></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">ปัสสาวะ (mL)</div><input type="number" id="adm_ur" min="0" max="20000" step="10" placeholder="mL" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">ช่วงเวลา</div><select id="adm_urp" onchange="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"><option value="8">/ 8 ชม.</option><option value="1">/ 1 ชม.</option><option value="4">/ 4 ชม.</option><option value="24">/ วัน</option></select></div></div>
@@ -3714,7 +3714,7 @@ function buildForm(p){
           ${searchSelAdd('เหตุผลที่ต้อง Refer',o('referReason'),'referReason',p['เหตุผลที่ต้อง Refer']||'')}
         </div>
         <div id="medDcBox" class="fg full">
-          <label>ได้รับยาเดิมภายใน 24 ชม. ก่อน D/C <span class="req">*</span> <span class="auto-badge">บังคับกรอกทุกราย</span></label>
+          <label>ได้รับยาเดิมภายใน 24 ชม. ก่อน D/C <span class="req">*</span></label>
           <select name="รับยาเดิมก่อน D/C 24 ชม." onchange="medRefresh()" style="width:100%;max-width:240px"><option value="">-- เลือก --</option><option value="ใช่" ${p['รับยาเดิมก่อน D/C 24 ชม.']==='ใช่'?'selected':''}>ใช่</option><option value="ไม่" ${p['รับยาเดิมก่อน D/C 24 ชม.']==='ไม่'?'selected':''}>ไม่</option></select>
           <div id="medWhyBox" style="display:${p['รับยาเดิมก่อน D/C 24 ชม.']==='ไม่'?'block':'none'};margin-top:6px">
             <label>เพราะ <span class="req">*</span></label>
@@ -3722,7 +3722,7 @@ function buildForm(p){
           </div>
         </div>
         <div class="fg full">
-          <label>เขียน Last dose ส่งห้องยาหรือไม่ <span class="req">*</span> <span class="auto-badge">บังคับเมื่อ ยาเดิม = มี</span></label>
+          <label>เขียน Last dose ส่งห้องยาหรือไม่ <span class="req">*</span></label>
           <select name="Last dose ส่งห้องยา" style="width:100%;max-width:240px"><option value="">-- เลือก --</option><option value="ใช่" ${p['Last dose ส่งห้องยา']==='ใช่'?'selected':''}>ใช่</option><option value="ไม่" ${p['Last dose ส่งห้องยา']==='ไม่'?'selected':''}>ไม่</option></select>
         </div>
         ${fg('Ward/Hospital จำหน่าย',sel('Ward/Hospital',(()=>{const l=(o('dcWard')||[]).slice(),v=String(p['Ward/Hospital']||'').trim();if(v&&!l.map(x=>String(x).trim()).includes(v))l.push(v);return l;})(),p['Ward/Hospital'],'dcWard'))}
@@ -3774,11 +3774,11 @@ function buildForm(p){
       </div></div>`,
     'tab-assess':`
       <div class="fsec"><div class="fsec-title">การประเมินความเสี่ยง</div><div class="fgrid">
-        ${fg('Falling score',inp('Falling','number',p['Falling']),'','บังคับกรอก (ถ้าไม่เสี่ยงใส่ 0)',true)}
-        ${fg('Braden score',inp('Braden Score','number',p['Braden Score'],'min="6" max="23" step="1" oninput="brRiskUpd(this)"')+'<div id="brRiskHint" style="font-size:12px;margin-top:3px">'+brRiskHint(p['Braden Score'])+'</div>','','บังคับกรอก (6–23)',true)}
-        ${fg('SOS Score',inp('SOS Score','number',p['SOS Score'],'min="0" max="20" step="1"'),'','บังคับกรอก (ถ้าไม่มีความเสี่ยงใส่ 0)',true)}
-        ${fg('Pressure sore (แผลกดทับ)',`<select name="Pressure sore" onchange="ptPiToggle()" style="width:100%;max-width:240px"><option value="">-- เลือก --</option><option value="มี"${ptPiHas(p)==='มี'?' selected':''}>มี</option><option value="ไม่มี"${ptPiHas(p)==='ไม่มี'?' selected':''}>ไม่มี</option></select>`,'','บังคับเลือก มี / ไม่มี',true)}
-        <div class="fg full" id="ptPiBox" style="display:${ptPiHas(p)==='มี'?'block':'none'}"><label>รายละเอียดแผลกดทับ <span class="req">*</span> <span class="auto-badge">เกรด + วันที่พบ</span></label>
+        ${fg('Falling score',inp('Falling','number',p['Falling']),'','',true)}
+        ${fg('Braden score',inp('Braden Score','number',p['Braden Score'],'min="6" max="23" step="1" oninput="brRiskUpd(this)"')+'<div id="brRiskHint" style="font-size:12px;margin-top:3px">'+brRiskHint(p['Braden Score'])+'</div>','','',true)}
+        ${fg('SOS Score',inp('SOS Score','number',p['SOS Score'],'min="0" max="20" step="1"'),'','',true)}
+        ${fg('Pressure sore (แผลกดทับ)',`<select name="Pressure sore" onchange="ptPiToggle()" style="width:100%;max-width:240px"><option value="">-- เลือก --</option><option value="มี"${ptPiHas(p)==='มี'?' selected':''}>มี</option><option value="ไม่มี"${ptPiHas(p)==='ไม่มี'?' selected':''}>ไม่มี</option></select>`,'','',true)}
+        <div class="fg full" id="ptPiBox" style="display:${ptPiHas(p)==='มี'?'block':'none'}"><label>รายละเอียดแผลกดทับ <span class="req">*</span></label>
           <div id="ptPiList">${ptPiRows(p).map(ptPiRowHtml).join('')}</div>
           <button type="button" class="btn btn-outline btn-sm" onclick="ptPiAdd()">➕ เพิ่มแผลกดทับ</button>
           <input type="hidden" name="Pressure Injury" value="${_ha(String(p['Pressure Injury']||''))}"></div>

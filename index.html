@@ -873,7 +873,7 @@ textarea.kx-in{overflow:hidden}
           <span class="add-pt-text">เพิ่มผู้ป่วย</span>
         </button>
       </div>
-      <div id="draftModeBar" style="display:none;background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:12.5px">📝 <b>โหมดข้อมูลร่าง</b> — แสดงเฉพาะผู้ป่วยที่ร่างไว้ (เก็บบนเซิร์ฟเวอร์ ทุกเครื่องเห็นร่วมกัน · ยังไม่ลงข้อมูลจริง) · กด ✏️ เพื่อเปิดต่อ แล้วกด 💾 บันทึก ระบบจะย้ายไปลงข้อมูลจริงและลบร่างให้ <button class="btn btn-outline btn-sm" onclick="toggleDraftView()" style="margin-left:6px">← กลับรายชื่อผู้ป่วย</button></div>
+      <div id="draftModeBar" style="display:none;background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:12.5px">📝 <b>โหมดข้อมูลร่าง</b> — แสดงเฉพาะผู้ป่วยที่ร่างไว้ (เก็บบนเซิร์ฟเวอร์ ทุกเครื่องเห็นร่วมกัน · ยังไม่ลงข้อมูลจริง)<div id="draftSyncMsg" style="display:none;margin-top:6px;color:#b71c1c"></div> · กด ✏️ เพื่อเปิดต่อ แล้วกด 💾 บันทึก ระบบจะย้ายไปลงข้อมูลจริงและลบร่างให้ <button class="btn btn-outline btn-sm" onclick="toggleDraftView()" style="margin-left:6px">← กลับรายชื่อผู้ป่วย</button></div>
       <div class="legend" style="flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:5px 10px">
         <strong style="font-size:9px;color:var(--gray600);margin-right:2px;flex-shrink:0">สี:</strong>
         <span style="display:flex;align-items:center;gap:2px;flex-shrink:0;font-size:9px"><span class="leg-dot" style="background:#fff9c4;border:1px solid #f9a825"></span>Admit</span>
@@ -1878,7 +1878,7 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('ope
 // ทุกครั้งที่ปล่อยเวอร์ชันใหม่: แก้ APP_VERSION ในไฟล์นี้ และ APP_LATEST_VERSION ใน Code.gs ให้เป็นเลขเดียวกัน
 // รูปแบบ 'YYYY-MM-DD.NN' (เทียบเป็นข้อความได้ — เวอร์ชันใหม่กว่าจะมีค่ามากกว่า)
 // ============================================================
-const APP_VERSION='2026-10-17.110';
+const APP_VERSION='2026-10-17.111';
 // เทียบเลขเวอร์ชัน 'YYYY-MM-DD.NN' แบบตัวเลข (เทียบเป็นข้อความผิด: '.99' จะมากกว่า '.100')
 function verCmp(a,b){const f=v=>{const m=String(v||'').match(/^(\d{4}-\d{2}-\d{2})(?:\.(\d+))?/);return m?[m[1],parseInt(m[2]||'0',10)]:['',0];};const x=f(a),y=f(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1];}
 let _updateDismissedAt=0,_lastUpdateCheck=0;
@@ -3331,7 +3331,7 @@ function renderTbl(){
       <td style="text-align:center;font-size:11px">${p['Unplanned CPR']==='ใช่'?'<span style="color:#c62828;font-weight:700">ใช่</span>':(p['Unplanned CPR']==='ไม่ใช่'?'ไม่ใช่':'-')}</td>
       <td style="text-align:center;font-size:11px">${p['Unplanned ICU']==='ใช่'?'<span style="color:#c62828;font-weight:700">ใช่</span>':(p['Unplanned ICU']==='ไม่ใช่'?'ไม่ใช่':'-')}</td>
       <td style="text-align:center;font-size:11px">${p['Re-admit ICU']==='ใช่'?'<span style="color:#c62828;font-weight:700">ใช่</span>':(p['Re-admit ICU']==='ไม่ใช่'?'ไม่ใช่':'-')}</td>
-      <td>${isDr?'<span class="badge" style="background:#fff3cd;color:#8a6100" title="ร่างโดย '+esc(p._draftBy)+'">ร่าง</span>'+(p._draftBy?'<div style="font-size:9px;color:#8a6100;white-space:nowrap">'+esc(p._draftBy)+'</div>':''):`<span class="badge ${st==='จำหน่ายแล้ว'?'b-dc':'b-admit'}">${st}</span>`}</td>
+      <td>${isDr?'<span class="badge" style="background:#fff3cd;color:#8a6100" title="ร่างโดย '+esc(p._draftBy)+'">ร่าง</span>'+(p._draftBy?'<div style="font-size:9px;color:#8a6100;white-space:nowrap">'+esc(p._draftBy)+'</div>':'')+(p._draftLocal?'<div style="font-size:9px;color:#b71c1c;white-space:nowrap">เฉพาะเครื่องนี้</div>':''):`<span class="badge ${st==='จำหน่ายแล้ว'?'b-dc':'b-admit'}">${st}</span>`}</td>
       <td><span style="display:flex;gap:2px">
         ${isDr?`<button class="btn btn-outline btn-sm" title="เปิดร่างเพื่อกรอกต่อ/บันทึกจริง" onclick="openDraft('${esc(p._draftId)}')">✏️</button><button class="btn btn-danger btn-sm" title="ลบร่าง" onclick="deleteDraft('${esc(p._draftId)}')">🗑️</button>`:`
         ${kxAllowed()?`<button class="btn btn-outline btn-sm" title="Kardex" onclick="openKardex('${esc(pid)}',{m:${m},y:${yr},ro:1})">📋</button>`:''}
@@ -3482,11 +3482,19 @@ async function loadDrafts(force){
   if(!currentUser)return;
   if(!force&&Date.now()-_draftLoadAt<60000)return;
   _draftLoadAt=Date.now();
-  try{const r=await api('listDrafts');if(Array.isArray(r))_drafts=r;}catch(e){updateDraftCnt();return;}
+  try{const r=await api('listDrafts');if(Array.isArray(r)){_drafts=r;_draftErr='';}}catch(e){_draftErr=String((e&&e.message)||e);updateDraftCnt();return;}
   for(const d of draftLocal()){await draftPush(d.id);}      // ส่งฉบับที่ค้างในเครื่องขึ้นเซิร์ฟเวอร์
   updateDraftCnt();if(_draftView)applyFilter();
 }
-function updateDraftCnt(){try{const n=draftList().length;const c=document.getElementById('draftCnt');if(c)c.textContent=n?'('+n+')':'';const b=document.getElementById('draftViewBtn');if(b){b.classList.toggle('btn-primary',_draftView);b.classList.toggle('btn-outline',!_draftView);}}catch(e){}}
+function draftSyncMsg(){
+  const el=document.getElementById('draftSyncMsg');if(!el)return;
+  const n=draftLocal().length;
+  if(!n&&!_draftErr){el.style.display='none';return;}
+  el.style.display='block';
+  const why=/Unknown action/i.test(_draftErr)?'Code.gs บนเซิร์ฟเวอร์ยังเป็นรุ่นเก่า (ไม่มีคำสั่งร่าง) — ต้อง Deploy > New version':(_draftErr||'ยังไม่ได้ลองส่ง');
+  el.innerHTML='⚠️ '+(n?'มี '+n+' ร่างที่ยังอยู่เฉพาะเครื่องนี้ ยังไม่ขึ้นเซิร์ฟเวอร์ · ':'')+'สาเหตุ: <b>'+_ht(why)+'</b> <button class="btn btn-outline btn-sm" onclick="loadDrafts(true)" style="margin-left:6px">ลองส่งใหม่</button>';
+}
+function updateDraftCnt(){try{draftSyncMsg();const n=draftList().length;const c=document.getElementById('draftCnt');if(c)c.textContent=n?'('+n+')':'';const b=document.getElementById('draftViewBtn');if(b){b.classList.toggle('btn-primary',_draftView);b.classList.toggle('btn-outline',!_draftView);}}catch(e){}}
 function draftCheck(){
   const b=document.getElementById('draftBar'),sv=document.getElementById('draftSaveBtn');if(!b)return;
   if(sv)sv.style.display=editPtId?'none':'';
@@ -3544,7 +3552,7 @@ function toggleDraftView(){
 }
 // แปลงร่างเป็นแถวเทียมให้ตารางเดิมแสดงได้
 function draftPseudoRows(q){
-  return draftList().map(r=>Object.assign({},r.v,{_draft:true,id:'draft:'+r.id,_draftId:r.id,_draftT:r.t,_draftBy:r.by,'สถานะ':'ร่าง'}))
+  return draftList().map(r=>Object.assign({},r.v,{_draft:true,id:'draft:'+r.id,_draftId:r.id,_draftT:r.t,_draftBy:r.by,_draftLocal:!!r.local,'สถานะ':'ร่าง'}))
     .filter(p=>!q||[p['ชื่อ-สกุล'],p['HN'],p['เตียง']].some(x=>String(x||'').toLowerCase().includes(q)));
 }
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.isTrusted&&e.target&&e.target.closest&&e.target.closest('#modalBd')&&document.getElementById('ptModal').classList.contains('open'))draftSched();},true));

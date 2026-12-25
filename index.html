@@ -867,11 +867,13 @@ textarea.kx-in{overflow:hidden}
           <option value="female">เพศหญิง</option>
         </select>
         <button class="btn btn-outline" onclick="loadPatients(true)">↻ รีเฟรช</button>
-        <button class="btn btn-primary btn-add-pt" onclick="openAdd()" style="margin-left:auto">
+        <button class="btn btn-outline" id="draftViewBtn" onclick="toggleDraftView()" style="margin-left:auto" title="ดูผู้ป่วยที่ร่างไว้ ยังไม่ได้ลงข้อมูลจริง">📝 ข้อมูลร่าง <span id="draftCnt"></span></button>
+        <button class="btn btn-primary btn-add-pt" onclick="openAdd()">
           <span class="add-pt-icon">＋</span>
           <span class="add-pt-text">เพิ่มผู้ป่วย</span>
         </button>
       </div>
+      <div id="draftModeBar" style="display:none;background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:12.5px">📝 <b>โหมดข้อมูลร่าง</b> — แสดงเฉพาะผู้ป่วยที่ร่างไว้ (เก็บในเครื่องนี้ ยังไม่ลงข้อมูลจริง) · กด ✏️ เพื่อเปิดต่อ แล้วกด 💾 บันทึก ระบบจะย้ายไปลงข้อมูลจริงและลบร่างให้ <button class="btn btn-outline btn-sm" onclick="toggleDraftView()" style="margin-left:6px">← กลับรายชื่อผู้ป่วย</button></div>
       <div class="legend" style="flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:5px 10px">
         <strong style="font-size:9px;color:var(--gray600);margin-right:2px;flex-shrink:0">สี:</strong>
         <span style="display:flex;align-items:center;gap:2px;flex-shrink:0;font-size:9px"><span class="leg-dot" style="background:#fff9c4;border:1px solid #f9a825"></span>Admit</span>
@@ -1657,12 +1659,13 @@ textarea.kx-in{overflow:hidden}
 <!-- PATIENT MODAL -->
 <div class="overlay" id="ptModal">
   <div class="modal">
-    <div class="modal-hd"><h2 id="modalTitle">เพิ่มผู้ป่วยใหม่</h2><button class="modal-x" onclick="closeModal()">✕</button></div>
+    <div class="modal-hd"><h2 id="modalTitle">เพิ่มผู้ป่วยใหม่</h2><button class="modal-x" onclick="closeModal()" title="ปิด (ข้อมูลที่กรอกจะถูกเก็บเป็นร่างให้อัตโนมัติ)">✕</button></div>
     <div class="modal-tabs" id="modalTabs"></div>
     <div id="draftBar" style="display:none;background:#fff8e1;border-bottom:1px solid #ffe082;padding:8px 14px;font-size:13px"></div>
     <div class="modal-bd" id="modalBd"></div>
     <div class="modal-ft">
-      <button class="btn btn-outline" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn btn-outline" onclick="cancelModal()">ยกเลิก</button>
+      <button class="btn btn-outline" id="draftSaveBtn" onclick="saveDraftClose()" style="border-color:#f9a825;color:#8a6100">📝 ร่าง</button>
       <button class="btn btn-primary" id="saveBtn" onclick="savePatient()">💾 บันทึก</button>
     </div>
   </div>
@@ -1875,7 +1878,7 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('ope
 // ทุกครั้งที่ปล่อยเวอร์ชันใหม่: แก้ APP_VERSION ในไฟล์นี้ และ APP_LATEST_VERSION ใน Code.gs ให้เป็นเลขเดียวกัน
 // รูปแบบ 'YYYY-MM-DD.NN' (เทียบเป็นข้อความได้ — เวอร์ชันใหม่กว่าจะมีค่ามากกว่า)
 // ============================================================
-const APP_VERSION='2026-10-17.104';
+const APP_VERSION='2026-10-17.105';
 // เทียบเลขเวอร์ชัน 'YYYY-MM-DD.NN' แบบตัวเลข (เทียบเป็นข้อความผิด: '.99' จะมากกว่า '.100')
 function verCmp(a,b){const f=v=>{const m=String(v||'').match(/^(\d{4}-\d{2}-\d{2})(?:\.(\d+))?/);return m?[m[1],parseInt(m[2]||'0',10)]:['',0];};const x=f(a),y=f(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1];}
 let _updateDismissedAt=0,_lastUpdateCheck=0;
@@ -3088,6 +3091,7 @@ function filterBy(val){
 const CF_GET=[null,null,p=>String(fmtDate(p['Admit (Date)'])==null?'':fmtDate(p['Admit (Date)'])),p=>String(String(p['Admit (Time)']||'').slice(0,5)==null?'':String(p['Admit (Time)']||'').slice(0,5)),p=>String(p['เตียง']==null?'':p['เตียง']),p=>String(p['ชื่อ-สกุล']==null?'':p['ชื่อ-สกุล']),p=>String(p['HN']==null?'':p['HN']),p=>String(p['อายุ']==null?'':p['อายุ']),p=>String(p['U/D']==null?'':p['U/D']),p=>String(p['ยาเดิม']==null?'':p['ยาเดิม']),p=>String(p['Last dose taken (Date)']?fmtDate(p['Last dose taken (Date)'])+' '+String(p['Last dose taken (Time)']||'').slice(0,5):''==null?'':p['Last dose taken (Date)']?fmtDate(p['Last dose taken (Date)'])+' '+String(p['Last dose taken (Time)']||'').slice(0,5):''),p=>String(p['Diagnosis แรกรับ']==null?'':p['Diagnosis แรกรับ']),p=>String(p['แพทย์เจ้าของไข้']==null?'':p['แพทย์เจ้าของไข้']),p=>String(p['ประเภทผู้ป่วย']==null?'':p['ประเภทผู้ป่วย']),p=>String(fmtDate(p['D/C (Date)'])==null?'':fmtDate(p['D/C (Date)'])),p=>String(p['Admit (Date)']?daysBetween(p['Admit (Date)'],p['D/C (Date)']||localToday()):''==null?'':p['Admit (Date)']?daysBetween(p['Admit (Date)'],p['D/C (Date)']||localToday()):''),p=>String(p['เหตุผลจำหน่าย']==null?'':p['เหตุผลจำหน่าย']),p=>String((p['รับยาเดิมก่อน D/C 24 ชม.']||'')+' '+(p['เหตุผลไม่ได้รับยาเดิม']||'')==null?'':(p['รับยาเดิมก่อน D/C 24 ชม.']||'')+' '+(p['เหตุผลไม่ได้รับยาเดิม']||'')),p=>String(p['ผู้บันทึก D/C']==null?'':p['ผู้บันทึก D/C']),p=>String(p['Apache IV Score']==null?'':p['Apache IV Score']),p=>String((()=>{try{return (JSON.parse(p['Pressure Injury']||'[]')||[]).map(e=>e.grade||'').join(', ');}catch(e){return ''}})()==null?'':(()=>{try{return (JSON.parse(p['Pressure Injury']||'[]')||[]).map(e=>e.grade||'').join(', ');}catch(e){return ''}})()),p=>String(p['Falling']==null?'':p['Falling']),p=>String(p['CPR']==='Yes'?'CPR':''==null?'':p['CPR']==='Yes'?'CPR':''),p=>String(p['Unplanned CPR']==null?'':p['Unplanned CPR']),p=>String(p['Unplanned ICU']==null?'':p['Unplanned ICU']),p=>String(p['Re-admit ICU']==null?'':p['Re-admit ICU']),p=>String(p['สถานะ']==null?'':p['สถานะ']),null];
 function applyFilter(){
   const q=(document.getElementById('srch').value||'').toLowerCase();
+  if(_draftView){_filtPts=draftPseudoRows(q.trim());_curPg=1;renderTbl();return;}
   const st=document.getElementById('fStatus').value;
   _filtPts=_pts.filter(p=>{
     const status=String(p['สถานะ']||'');
@@ -3265,8 +3269,9 @@ function getRowClass(p){
 function ptFreeze(){const w=document.getElementById('ptTblWrap'),h=w&&w.querySelectorAll('thead th');if(!h||h.length<6)return;const a=h[0].offsetWidth,b=h[4].offsetWidth;w.style.setProperty('--ptL1',a+'px');w.style.setProperty('--ptL2',(a+b)+'px');}
 window.addEventListener('resize',()=>{try{ptFreeze();}catch(e){}});
 function renderTbl(){
+  updateDraftCnt();
   const s=(_curPg-1)*pgSz,e=Math.min(s+pgSz,_filtPts.length),rows=_filtPts.slice(s,e);
-  if(!rows.length){document.getElementById('ptTbl').innerHTML=`<tr><td colspan="25" class="loading-msg">ไม่พบข้อมูล</td></tr>`;document.getElementById('pgInfo').textContent='ไม่พบข้อมูล';return;}
+  if(!rows.length){document.getElementById('ptTbl').innerHTML=`<tr><td colspan="25" class="loading-msg">${_draftView?'ยังไม่มีข้อมูลร่าง':'ไม่พบข้อมูล'}</td></tr>`;document.getElementById('pgInfo').textContent='ไม่พบข้อมูล';return;}
   const m=parseInt(document.getElementById('fMonth').value),yr=parseInt(document.getElementById('fYear').value);
   
   // คำนวณลำดับปีงบ (ต.ค.-ก.ย.) เริ่ม1ใหม่ทุกต.ค.
@@ -3287,14 +3292,15 @@ function renderTbl(){
 
   document.getElementById('ptTbl').innerHTML=rows.map((p,i)=>{
     const st=p['สถานะ']||'กำลัง admit';
+    const isDr=!!p._draft;
     const fl=parseInt(p['Falling'])||0;
     const flC=fl>=55?'f-red':fl>=25?'f-yellow':'f-green';
     const dc=String(p['เหตุผลจำหน่าย']||'');
     const dcC=dcMatch(dc,'dead')?'f-red':dcMatch(dc,'palliative')?'f-yellow':'';
     const pid=p.id||String(p._row);
     const isCarryover=p['การรับ']==='ยกมา'||p['การรับ']==='ยกยอด'||dcMatch(dc,'carryover');
-    const yearSeq=isCarriedIn(p)?'<span style="color:#9ca3af;font-size:10px">ค้าง</span>':`<b style="color:#1565c0">${yearSeqMap[p.id||p['HN']+p['Admit (Date)']]||'-'}</b>`;
-    return `<tr class="${getRowClass(p)}">
+    const yearSeq=isDr?'<span style="color:#8a6100;font-size:10px">ร่าง</span>':isCarriedIn(p)?'<span style="color:#9ca3af;font-size:10px">ค้าง</span>':`<b style="color:#1565c0">${yearSeqMap[p.id||p['HN']+p['Admit (Date)']]||'-'}</b>`;
+    return `<tr class="${isDr?'':getRowClass(p)}"${isDr?' style="background:#fffde7"':''}>
       <td style="color:#9ca3af">${s+i+1}</td>
       <td style="text-align:center">${yearSeq}</td>
       <td style="white-space:nowrap">${fmtDate(p['Admit (Date)'])}</td>
@@ -3311,7 +3317,7 @@ function renderTbl(){
       <td style="font-size:10.5px;white-space:nowrap">${p['แพทย์เจ้าของไข้']||'-'}</td>
       <td>${p['ประเภทผู้ป่วย']||'-'}</td>
       <td style="white-space:nowrap">${fmtDate(p['D/C (Date)'])||'-'}</td>
-      <td style="text-align:center">${p['Admit (Date)']?losOf(p):'-'}</td>
+      <td style="text-align:center">${p['Admit (Date)']&&!isDr?losOf(p):'-'}</td>
       <td>${dc?`<span class="${dcC}" style="font-size:10.5px">${dc}</span>`:'-'}</td>
       <td style="font-size:10.5px;text-align:center">${(()=>{const v=p['รับยาเดิมก่อน D/C 24 ชม.'];if(!v)return '<span style="color:#9ca3af">รอ</span>';return v==='ใช่'?'<span style="color:#2e7d32;font-weight:700">ใช่</span>':'<span style="color:#c62828;font-weight:700" title="'+esc(p['เหตุผลไม่ได้รับยาเดิม']||'')+'">ไม่</span>'+(p['เหตุผลไม่ได้รับยาเดิม']?'<div style="font-size:9.5px;color:#6b7280;white-space:normal;max-width:110px">'+esc(p['เหตุผลไม่ได้รับยาเดิม'])+'</div>':'');})()}</td>
       <td style="font-size:10.5px;white-space:nowrap">${p['ผู้บันทึก D/C']||'-'}</td>
@@ -3323,11 +3329,12 @@ function renderTbl(){
       <td style="text-align:center;font-size:11px">${p['Unplanned CPR']==='ใช่'?'<span style="color:#c62828;font-weight:700">ใช่</span>':(p['Unplanned CPR']==='ไม่ใช่'?'ไม่ใช่':'-')}</td>
       <td style="text-align:center;font-size:11px">${p['Unplanned ICU']==='ใช่'?'<span style="color:#c62828;font-weight:700">ใช่</span>':(p['Unplanned ICU']==='ไม่ใช่'?'ไม่ใช่':'-')}</td>
       <td style="text-align:center;font-size:11px">${p['Re-admit ICU']==='ใช่'?'<span style="color:#c62828;font-weight:700">ใช่</span>':(p['Re-admit ICU']==='ไม่ใช่'?'ไม่ใช่':'-')}</td>
-      <td><span class="badge ${st==='จำหน่ายแล้ว'?'b-dc':'b-admit'}">${st}</span></td>
+      <td>${isDr?'<span class="badge" style="background:#fff3cd;color:#8a6100">ร่าง</span>':`<span class="badge ${st==='จำหน่ายแล้ว'?'b-dc':'b-admit'}">${st}</span>`}</td>
       <td><span style="display:flex;gap:2px">
+        ${isDr?`<button class="btn btn-outline btn-sm" title="เปิดร่างเพื่อกรอกต่อ/บันทึกจริง" onclick="openDraft('${esc(p._draftId)}')">✏️</button><button class="btn btn-danger btn-sm" title="ลบร่าง" onclick="deleteDraft('${esc(p._draftId)}')">🗑️</button>`:`
         ${kxAllowed()?`<button class="btn btn-outline btn-sm" title="Kardex" onclick="openKardex('${esc(pid)}',{m:${m},y:${yr},ro:1})">📋</button>`:''}
         <button class="btn btn-outline btn-sm" onclick="openEdit('${esc(pid)}',${m},${yr})">✏️</button>
-        <button class="btn btn-danger btn-sm" onclick="confirmDel('${esc(pid)}','${esc(p['ชื่อ-สกุล'])}',${m},${yr})">🗑️</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDel('${esc(pid)}','${esc(p['ชื่อ-สกุล'])}',${m},${yr})">🗑️</button>`}
       </span></td>
     </tr>`;
   }).join('');
@@ -3423,29 +3430,43 @@ function markBedOccupied(){   // เตียงที่มีผู้ป่�
     if(b&&occ[b]){op.disabled=true;op.textContent=b+' — ไม่ว่าง';op.style.color='#9e9e9e';}});
   if(sel.selectedOptions[0]&&sel.selectedOptions[0].disabled)sel.value='';
 }
-function openAdd(){editPtId=null;_draftDirty=false;document.getElementById('modalTitle').textContent='เพิ่มผู้ป่วยใหม่';buildForm({});markBedOccupied();document.getElementById('ptModal').classList.add('open');draftCheck();}
-function openEdit(id,m,yr){const p=_pts.find(x=>(x.id||String(x._row))===id);if(!p)return;editPtId=id;_draftDirty=false;document.getElementById('modalTitle').textContent='แก้ไขข้อมูลผู้ป่วย';buildForm(p);markBedOccupied();document.getElementById('ptModal').classList.add('open');draftCheck();}
+function openAdd(){editPtId=null;_draftId=null;_draftDirty=false;document.getElementById('modalTitle').textContent='เพิ่มผู้ป่วยใหม่';buildForm({});markBedOccupied();document.getElementById('ptModal').classList.add('open');draftCheck();}
+function openEdit(id,m,yr){const p=_pts.find(x=>(x.id||String(x._row))===id);if(!p)return;editPtId=id;_draftId=null;_draftDirty=false;document.getElementById('modalTitle').textContent='แก้ไขข้อมูลผู้ป่วย';buildForm(p);markBedOccupied();document.getElementById('ptModal').classList.add('open');draftCheck();}
 function closeModal(){draftSave();_draftDirty=false;document.getElementById('ptModal').classList.remove('open');}
-// ── ร่างอัตโนมัติ: เก็บค่าที่กรอกไว้ในเครื่องนี้ (localStorage) กันข้อมูลหายตอนหลุด/ปิดหน้าจอ/ติดธุระ ──
-let _draftDirty=false,_draftT=null;
-const DRAFT_TTL=3*24*3600*1000;
-function draftKey(){return 'icuDraft:'+(editPtId?editPtId+':'+document.getElementById('fMonth').value+'-'+document.getElementById('fYear').value:'new');}
-function draftCollect(){const d={};document.querySelectorAll('#modalBd input,#modalBd select,#modalBd textarea').forEach(el=>{if(el.name&&el.type!=='password'&&el.type!=='file')d[el.name]=el.value;});return d;}
+// ── ข้อมูลร่าง: เก็บค่าที่กรอกไว้ในเครื่องนี้ (localStorage) กันข้อมูลหาย · ผู้ป่วยใหม่ที่ร่างไว้ดูได้ที่ปุ่ม "ข้อมูลร่าง" ──
+let _draftDirty=false,_draftT=null,_draftId=null,_draftView=false;
+const DRAFT_TTL=3*24*3600*1000,DRAFT_N_TTL=30*24*3600*1000,DRAFT_N='icuDraftN:';
+function draftKey(){
+  if(editPtId)return 'icuDraft:'+editPtId+':'+document.getElementById('fMonth').value+'-'+document.getElementById('fYear').value;
+  return _draftId?DRAFT_N+_draftId:null;
+}
+function draftCollect(){const d={};document.querySelectorAll('#modalBd input,#modalBd select,#modalBd textarea').forEach(el=>{if(el.name&&el.type!=='password'&&el.type!=='file'&&el.value!=='...เลือก...')d[el.name]=el.value;});return d;}
 function draftSave(){
   if(!_draftDirty||!document.getElementById('ptModal').classList.contains('open'))return;
+  if(!editPtId&&!_draftId)_draftId='d'+Date.now();
   try{localStorage.setItem(draftKey(),JSON.stringify({t:Date.now(),by:(currentUser&&currentUser.fullname)||'',v:draftCollect()}));
     const st=document.getElementById('draftStat');if(st)st.textContent='📝 ร่างอัตโนมัติ '+new Date().toTimeString().slice(0,5);}catch(e){}
+  updateDraftCnt();
 }
 function draftSched(){_draftDirty=true;clearTimeout(_draftT);_draftT=setTimeout(draftSave,800);}
-function draftClear(){clearTimeout(_draftT);_draftDirty=false;try{localStorage.removeItem(draftKey());}catch(e){}const b=document.getElementById('draftBar');if(b)b.style.display='none';}
-function draftRead(){try{const d=JSON.parse(localStorage.getItem(draftKey())||'null');if(!d||!d.v||Date.now()-d.t>DRAFT_TTL){return null;}return d;}catch(e){return null;}}
+function draftClear(){clearTimeout(_draftT);_draftDirty=false;const k=draftKey();if(k){try{localStorage.removeItem(k);}catch(e){}}const b=document.getElementById('draftBar');if(b)b.style.display='none';updateDraftCnt();}
+function draftRead(){try{const k=draftKey();if(!k)return null;const d=JSON.parse(localStorage.getItem(k)||'null');if(!d||!d.v||Date.now()-d.t>DRAFT_TTL)return null;return d;}catch(e){return null;}}
+// รายการร่างผู้ป่วยใหม่ทั้งหมดในเครื่องนี้ (ใหม่สุดก่อน)
+function draftList(){
+  const out=[];
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf(DRAFT_N)!==0)continue;
+    try{const d=JSON.parse(localStorage.getItem(k));if(!d||!d.v)continue;if(Date.now()-d.t>DRAFT_N_TTL){localStorage.removeItem(k);i--;continue;}out.push({id:k.slice(DRAFT_N.length),t:d.t,by:d.by||'',v:d.v});}catch(e){}}}catch(e){}
+  return out.sort((a,b)=>b.t-a.t);
+}
+function updateDraftCnt(){const n=draftList().length;const c=document.getElementById('draftCnt');if(c)c.textContent=n?'('+n+')':'';const b=document.getElementById('draftViewBtn');if(b){b.classList.toggle('btn-primary',_draftView);b.classList.toggle('btn-outline',!_draftView);}}
 function draftCheck(){
-  const b=document.getElementById('draftBar');if(!b)return;
-  const d=draftRead();
-  if(!d){b.style.display='block';b.style.background='#f9fafb';b.style.borderBottomColor='var(--g200)';b.innerHTML='<span id="draftStat" style="color:#6b7280;font-size:12px">📝 ระบบเก็บร่างให้อัตโนมัติขณะกรอก — ปิดหน้าหรือหลุดแล้วกลับมากู้คืนได้</span>';return;}
-  const t=new Date(d.t),nm=(d.v['ชื่อ-สกุล']||'').trim();
+  const b=document.getElementById('draftBar'),sv=document.getElementById('draftSaveBtn');if(!b)return;
+  if(sv)sv.style.display=editPtId?'none':'';
+  const d=editPtId?draftRead():null;
+  if(!d){b.style.display='block';b.style.background='#f9fafb';b.style.borderBottomColor='var(--g200)';b.innerHTML='<span id="draftStat" style="color:#6b7280;font-size:12px">📝 ระบบเก็บร่างให้อัตโนมัติขณะกรอก'+(editPtId?'':' · กด “📝 ร่าง” เพื่อเก็บไว้ลงต่อภายหลัง (ดูได้ที่ปุ่ม “ข้อมูลร่าง”)')+'</span>';return;}
+  const t=new Date(d.t);
   b.style.display='block';b.style.background='#fff8e1';b.style.borderBottomColor='#ffe082';
-  b.innerHTML='📝 พบร่างที่ยังไม่ได้บันทึก'+(nm?' ('+esc(nm)+')':'')+' · '+t.toLocaleDateString('th-TH',{day:'numeric',month:'short'})+' '+t.toTimeString().slice(0,5)+' <button class="btn btn-primary btn-sm" onclick="draftRestore()" style="margin-left:6px">กู้คืนร่าง</button> <button class="btn btn-outline btn-sm" onclick="draftClear();draftCheck()">ทิ้งร่าง</button> <span id="draftStat" style="color:#6b7280;font-size:12px"></span>';
+  b.innerHTML='📝 พบร่างการแก้ไขที่ยังไม่ได้บันทึก · '+t.toLocaleDateString('th-TH',{day:'numeric',month:'short'})+' '+t.toTimeString().slice(0,5)+' <button class="btn btn-primary btn-sm" onclick="draftRestore()" style="margin-left:6px">กู้คืนร่าง</button> <button class="btn btn-outline btn-sm" onclick="draftClear();draftCheck()">ทิ้งร่าง</button> <span id="draftStat" style="color:#6b7280;font-size:12px"></span>';
 }
 function draftRestore(){
   const d=draftRead();if(!d)return;
@@ -3453,6 +3474,41 @@ function draftRestore(){
   buildForm(Object.assign({},base,d.v));markBedOccupied();
   _draftDirty=true;draftCheck();const bar=document.getElementById('draftBar');if(bar){bar.style.background='#e8f5e9';const st=document.getElementById('draftStat');if(st)st.textContent='✓ กู้คืนร่างแล้ว';}
   toast('กู้คืนร่างแล้ว — ตรวจสอบข้อมูลแล้วกด บันทึก');
+}
+// ปุ่ม "📝 ร่าง" ในฟอร์ม: เก็บเป็นร่างแล้วปิด (ยังไม่ลงข้อมูลจริง)
+function saveDraftClose(){
+  if(editPtId)return;
+  if(!Object.entries(draftCollect()).some(([k,v])=>v&&!/Admit \((Date|Time)\)/.test(k)&&v!=='ICU1'&&['ชื่อ-สกุล','HN','อายุ'].includes(k))){toast('กรอกอย่างน้อย ชื่อ-สกุล / HN / อายุ ก่อนเก็บร่าง',true);return;}
+  _draftDirty=true;draftSave();_draftDirty=false;document.getElementById('ptModal').classList.remove('open');
+  toast('เก็บเป็นร่างแล้ว 📝 — ดูได้ที่ปุ่ม "ข้อมูลร่าง"');
+  if(_draftView)applyFilter();
+}
+// ปุ่ม "ยกเลิก": ถ้ามีการกรอกค้างอยู่ ถามก่อนทิ้ง
+function cancelModal(){
+  if(_draftDirty&&!confirm(editPtId?'ยกเลิกการแก้ไข และทิ้งข้อมูลที่แก้ไว้?':'ยกเลิก และทิ้งข้อมูลที่กรอกไว้?\n(ถ้าต้องการเก็บไว้ลงต่อ ให้กด "📝 ร่าง" แทน)'))return;
+  if(_draftDirty)draftClear();
+  closeModal();
+}
+function openDraft(id){
+  const r=draftList().find(x=>x.id===id);if(!r){toast('ไม่พบร่างนี้',true);return;}
+  editPtId=null;_draftId=id;_draftDirty=false;
+  document.getElementById('modalTitle').textContent='เพิ่มผู้ป่วยใหม่ (ร่าง)';
+  buildForm(Object.assign({},r.v));markBedOccupied();document.getElementById('ptModal').classList.add('open');draftCheck();
+}
+function deleteDraft(id){
+  if(!confirm('ลบร่างนี้ทิ้ง? (ลบแล้วกู้คืนไม่ได้)'))return;
+  try{localStorage.removeItem(DRAFT_N+id);}catch(e){}
+  updateDraftCnt();applyFilter();
+}
+function toggleDraftView(){
+  _draftView=!_draftView;
+  const bar=document.getElementById('draftModeBar');if(bar)bar.style.display=_draftView?'block':'none';
+  _curPg=1;updateDraftCnt();applyFilter();
+}
+// แปลงร่างเป็นแถวเทียมให้ตารางเดิมแสดงได้
+function draftPseudoRows(q){
+  return draftList().map(r=>Object.assign({},r.v,{_draft:true,id:'draft:'+r.id,_draftId:r.id,_draftT:r.t,_draftBy:r.by,'สถานะ':'ร่าง'}))
+    .filter(p=>!q||[p['ชื่อ-สกุล'],p['HN'],p['เตียง']].some(x=>String(x||'').toLowerCase().includes(q)));
 }
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.isTrusted&&e.target&&e.target.closest&&e.target.closest('#modalBd')&&document.getElementById('ptModal').classList.contains('open'))draftSched();},true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)draftSave();});

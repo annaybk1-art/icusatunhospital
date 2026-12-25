@@ -1878,7 +1878,7 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('ope
 // ทุกครั้งที่ปล่อยเวอร์ชันใหม่: แก้ APP_VERSION ในไฟล์นี้ และ APP_LATEST_VERSION ใน Code.gs ให้เป็นเลขเดียวกัน
 // รูปแบบ 'YYYY-MM-DD.NN' (เทียบเป็นข้อความได้ — เวอร์ชันใหม่กว่าจะมีค่ามากกว่า)
 // ============================================================
-const APP_VERSION='2026-10-17.109';
+const APP_VERSION='2026-10-17.110';
 // เทียบเลขเวอร์ชัน 'YYYY-MM-DD.NN' แบบตัวเลข (เทียบเป็นข้อความผิด: '.99' จะมากกว่า '.100')
 function verCmp(a,b){const f=v=>{const m=String(v||'').match(/^(\d{4}-\d{2}-\d{2})(?:\.(\d+))?/);return m?[m[1],parseInt(m[2]||'0',10)]:['',0];};const x=f(a),y=f(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1];}
 let _updateDismissedAt=0,_lastUpdateCheck=0;
@@ -3436,7 +3436,7 @@ function openAdd(){editPtId=null;_draftId=null;_draftDirty=false;document.getEle
 function openEdit(id,m,yr){const p=_pts.find(x=>(x.id||String(x._row))===id);if(!p)return;editPtId=id;_draftId=null;_draftDirty=false;document.getElementById('modalTitle').textContent='แก้ไขข้อมูลผู้ป่วย';buildForm(p);markBedOccupied();document.getElementById('ptModal').classList.add('open');draftCheck();}
 function closeModal(){draftSave();const pid=(!editPtId&&_draftId)?_draftId:null;_draftDirty=false;document.getElementById('ptModal').classList.remove('open');if(pid){clearTimeout(_pushT);draftPush(pid);}}
 // ── ข้อมูลร่าง: เก็บค่าที่กรอกไว้ในเครื่องนี้ (localStorage) กันข้อมูลหาย · ผู้ป่วยใหม่ที่ร่างไว้ดูได้ที่ปุ่ม "ข้อมูลร่าง" ──
-let _draftDirty=false,_draftT=null,_pushT=null,_draftId=null,_draftView=false,_drafts=[],_draftLoadAt=0;
+let _draftErr='',_draftDirty=false,_draftT=null,_pushT=null,_draftId=null,_draftView=false,_drafts=[],_draftLoadAt=0;
 const DRAFT_TTL=3*24*3600*1000,DRAFT_N_TTL=30*24*3600*1000,DRAFT_N='icuDraftN:';
 function draftKey(){
   if(editPtId)return 'icuDraft:'+editPtId+':'+document.getElementById('fMonth').value+'-'+document.getElementById('fYear').value;
@@ -3475,8 +3475,8 @@ async function draftPush(id){
     const r=await api('saveDraft',{},{id,v:raw.v,by:raw.by});
     try{const cur=JSON.parse(localStorage.getItem(DRAFT_N+id)||'null');if(cur&&cur.t===raw.t)localStorage.removeItem(DRAFT_N+id);}catch(e){}
     const rec={id,t:(r&&r.t)||raw.t,by:raw.by,v:raw.v},i=_drafts.findIndex(x=>x.id===id);if(i>=0)_drafts[i]=rec;else _drafts.push(rec);
-    updateDraftCnt();return true;
-  }catch(e){return false;}
+    updateDraftCnt();_draftErr='';return true;
+  }catch(e){_draftErr=String((e&&e.message)||e);return false;}
 }
 async function loadDrafts(force){
   if(!currentUser)return;
@@ -3511,7 +3511,7 @@ async function saveDraftClose(){
   const id=_draftId;showLoad('กำลังเก็บร่าง...');
   const ok=await draftPush(id);hideLoad();
   document.getElementById('ptModal').classList.remove('open');
-  toast(ok?'เก็บเป็นร่างแล้ว 📝 — เครื่องอื่นเห็นได้ที่ปุ่ม "ข้อมูลร่าง"':'เก็บร่างไว้ในเครื่องนี้แล้ว แต่ส่งขึ้นเซิร์ฟเวอร์ไม่สำเร็จ (ระบบจะลองส่งใหม่เอง · ตรวจว่า Deploy Code.gs ล่าสุดแล้ว)',!ok);
+  toast(ok?'เก็บเป็นร่างแล้ว 📝 — เครื่องอื่นเห็นได้ที่ปุ่ม "ข้อมูลร่าง"':'เก็บร่างไว้ในเครื่องนี้แล้ว แต่ส่งขึ้นเซิร์ฟเวอร์ไม่สำเร็จ ('+(/Unknown action/i.test(_draftErr)?'Code.gs บนเซิร์ฟเวอร์ยังเป็นรุ่นเก่า — ต้อง Deploy > New version':_draftErr||'ไม่ทราบสาเหตุ')+') ระบบจะลองส่งใหม่เอง',!ok);
   if(_draftView)applyFilter();
 }
 // ปุ่ม "ยกเลิก": ถ้ามีการกรอกค้างอยู่ ถามก่อนทิ้ง

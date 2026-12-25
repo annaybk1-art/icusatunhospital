@@ -866,14 +866,14 @@ textarea.kx-in{overflow:hidden}
           <option value="male">เพศชาย</option>
           <option value="female">เพศหญิง</option>
         </select>
-        <button class="btn btn-outline" onclick="loadPatients(true)">↻ รีเฟรช</button>
+        <button class="btn btn-outline" onclick="loadPatients(true);loadDrafts(true)">↻ รีเฟรช</button>
         <button class="btn btn-outline" id="draftViewBtn" onclick="toggleDraftView()" style="margin-left:auto" title="ดูผู้ป่วยที่ร่างไว้ ยังไม่ได้ลงข้อมูลจริง">📝 ข้อมูลร่าง <span id="draftCnt"></span></button>
         <button class="btn btn-primary btn-add-pt" onclick="openAdd()">
           <span class="add-pt-icon">＋</span>
           <span class="add-pt-text">เพิ่มผู้ป่วย</span>
         </button>
       </div>
-      <div id="draftModeBar" style="display:none;background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:12.5px">📝 <b>โหมดข้อมูลร่าง</b> — แสดงเฉพาะผู้ป่วยที่ร่างไว้ (เก็บในเครื่องนี้ ยังไม่ลงข้อมูลจริง) · กด ✏️ เพื่อเปิดต่อ แล้วกด 💾 บันทึก ระบบจะย้ายไปลงข้อมูลจริงและลบร่างให้ <button class="btn btn-outline btn-sm" onclick="toggleDraftView()" style="margin-left:6px">← กลับรายชื่อผู้ป่วย</button></div>
+      <div id="draftModeBar" style="display:none;background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:12.5px">📝 <b>โหมดข้อมูลร่าง</b> — แสดงเฉพาะผู้ป่วยที่ร่างไว้ (เก็บบนเซิร์ฟเวอร์ ทุกเครื่องเห็นร่วมกัน · ยังไม่ลงข้อมูลจริง) · กด ✏️ เพื่อเปิดต่อ แล้วกด 💾 บันทึก ระบบจะย้ายไปลงข้อมูลจริงและลบร่างให้ <button class="btn btn-outline btn-sm" onclick="toggleDraftView()" style="margin-left:6px">← กลับรายชื่อผู้ป่วย</button></div>
       <div class="legend" style="flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:5px 10px">
         <strong style="font-size:9px;color:var(--gray600);margin-right:2px;flex-shrink:0">สี:</strong>
         <span style="display:flex;align-items:center;gap:2px;flex-shrink:0;font-size:9px"><span class="leg-dot" style="background:#fff9c4;border:1px solid #f9a825"></span>Admit</span>
@@ -903,9 +903,9 @@ textarea.kx-in{overflow:hidden}
             <thead><tr>
               <th>#</th><th>ลำดับปี</th><th>Admit</th><th>เวลา</th><th>เตียง</th><th>ชื่อ-สกุล</th><th>HN</th>
               <th>อายุ</th><th>U/D</th><th>ยาเดิม</th><th>Last dose</th><th>Dx แรกรับ</th><th>Dx สุดท้าย</th><th>แพทย์</th><th>ประเภท</th>
-              <th>D/C</th><th>วันนอน</th><th>เหตุผล DC</th><th>รับยาเดิม 24 ชม.</th><th>ผู้บันทึก D/C</th><th>Apache IV</th><th>Bedsore</th><th>Falling</th><th>Braden</th><th>CPR</th><th>Unplan CPR</th><th>Unplan ICU</th><th>Re-admit</th><th>สถานะ</th><th>จัดการ</th>
+              <th>D/C</th><th>วันนอน</th><th>เหตุผล DC</th><th>รับยาเดิม 24 ชม.</th><th>ผู้บันทึก D/C</th><th>Apache IV</th><th>SOS</th><th>Bedsore</th><th>Falling</th><th>Braden</th><th>CPR</th><th>Unplan CPR</th><th>Unplan ICU</th><th>Re-admit</th><th>สถานะ</th><th>จัดการ</th>
             </tr></thead>
-            <tbody id="ptTbl"><tr><td colspan="24" class="loading-msg">กำลังโหลด...</td></tr></tbody>
+            <tbody id="ptTbl"><tr><td colspan="26" class="loading-msg">กำลังโหลด...</td></tr></tbody>
           </table>
         </div>
         <div class="pager">
@@ -1878,7 +1878,7 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('ope
 // ทุกครั้งที่ปล่อยเวอร์ชันใหม่: แก้ APP_VERSION ในไฟล์นี้ และ APP_LATEST_VERSION ใน Code.gs ให้เป็นเลขเดียวกัน
 // รูปแบบ 'YYYY-MM-DD.NN' (เทียบเป็นข้อความได้ — เวอร์ชันใหม่กว่าจะมีค่ามากกว่า)
 // ============================================================
-const APP_VERSION='2026-10-17.105';
+const APP_VERSION='2026-10-17.107';
 // เทียบเลขเวอร์ชัน 'YYYY-MM-DD.NN' แบบตัวเลข (เทียบเป็นข้อความผิด: '.99' จะมากกว่า '.100')
 function verCmp(a,b){const f=v=>{const m=String(v||'').match(/^(\d{4}-\d{2}-\d{2})(?:\.(\d+))?/);return m?[m[1],parseInt(m[2]||'0',10)]:['',0];};const x=f(a),y=f(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1];}
 let _updateDismissedAt=0,_lastUpdateCheck=0;
@@ -1965,7 +1965,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAppUp
 // ค่าที่เก็บในชีตยังเป็นรูปแบบเดิม (yyyy-mm-dd, ค.ศ.) — เปลี่ยนเฉพาะการแสดงผลและการพิมพ์
 // ============================================================
 const DATE_YEAR_BE=true;                       // true = แสดงปี พ.ศ. (เหมือนตารางรายชื่อ) | false = แสดงปี ค.ศ.
-const DATE_CONFIRM_SKIP=new Set(['วันเกิด','kxDate']);  // ช่องวันที่ที่ไม่ต้องถามยืนยัน (วันเกิดไม่มีทางเป็นวันนี้)
+const DATE_CONFIRM_SKIP=new Set(['วันเกิด','kxDate','_piDate']);  // ช่องวันที่ที่ไม่ต้องถามยืนยัน (วันเกิดไม่มีทางเป็นวันนี้)
 function DATE_LOCALE(){return DATE_YEAR_BE?'th-TH':'en-GB';}
 function _dp2(n){return String(n).padStart(2,'0');}
 function _dyShow(y){return DATE_YEAR_BE?y+543:y;}
@@ -2319,7 +2319,7 @@ async function doLogin(){
   btn.textContent='เข้าสู่ระบบ';btn.disabled=false;
 }
 
-function showApp(user){
+function showApp(user){try{loadDrafts(true);}catch(e){}
   if(!user.viewAccess||user.viewAccess.trim()==='') user.viewAccess='full';
   currentUser=user;
   // ── reset sidebar/nav ทุกครั้ง (กัน session เก่าค้างค่า) ──
@@ -3088,7 +3088,7 @@ function filterBy(val){
   document.getElementById('ptTblWrap').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-const CF_GET=[null,null,p=>String(fmtDate(p['Admit (Date)'])==null?'':fmtDate(p['Admit (Date)'])),p=>String(String(p['Admit (Time)']||'').slice(0,5)==null?'':String(p['Admit (Time)']||'').slice(0,5)),p=>String(p['เตียง']==null?'':p['เตียง']),p=>String(p['ชื่อ-สกุล']==null?'':p['ชื่อ-สกุล']),p=>String(p['HN']==null?'':p['HN']),p=>String(p['อายุ']==null?'':p['อายุ']),p=>String(p['U/D']==null?'':p['U/D']),p=>String(p['ยาเดิม']==null?'':p['ยาเดิม']),p=>String(p['Last dose taken (Date)']?fmtDate(p['Last dose taken (Date)'])+' '+String(p['Last dose taken (Time)']||'').slice(0,5):''==null?'':p['Last dose taken (Date)']?fmtDate(p['Last dose taken (Date)'])+' '+String(p['Last dose taken (Time)']||'').slice(0,5):''),p=>String(p['Diagnosis แรกรับ']==null?'':p['Diagnosis แรกรับ']),p=>String(p['แพทย์เจ้าของไข้']==null?'':p['แพทย์เจ้าของไข้']),p=>String(p['ประเภทผู้ป่วย']==null?'':p['ประเภทผู้ป่วย']),p=>String(fmtDate(p['D/C (Date)'])==null?'':fmtDate(p['D/C (Date)'])),p=>String(p['Admit (Date)']?daysBetween(p['Admit (Date)'],p['D/C (Date)']||localToday()):''==null?'':p['Admit (Date)']?daysBetween(p['Admit (Date)'],p['D/C (Date)']||localToday()):''),p=>String(p['เหตุผลจำหน่าย']==null?'':p['เหตุผลจำหน่าย']),p=>String((p['รับยาเดิมก่อน D/C 24 ชม.']||'')+' '+(p['เหตุผลไม่ได้รับยาเดิม']||'')==null?'':(p['รับยาเดิมก่อน D/C 24 ชม.']||'')+' '+(p['เหตุผลไม่ได้รับยาเดิม']||'')),p=>String(p['ผู้บันทึก D/C']==null?'':p['ผู้บันทึก D/C']),p=>String(p['Apache IV Score']==null?'':p['Apache IV Score']),p=>String((()=>{try{return (JSON.parse(p['Pressure Injury']||'[]')||[]).map(e=>e.grade||'').join(', ');}catch(e){return ''}})()==null?'':(()=>{try{return (JSON.parse(p['Pressure Injury']||'[]')||[]).map(e=>e.grade||'').join(', ');}catch(e){return ''}})()),p=>String(p['Falling']==null?'':p['Falling']),p=>String(p['CPR']==='Yes'?'CPR':''==null?'':p['CPR']==='Yes'?'CPR':''),p=>String(p['Unplanned CPR']==null?'':p['Unplanned CPR']),p=>String(p['Unplanned ICU']==null?'':p['Unplanned ICU']),p=>String(p['Re-admit ICU']==null?'':p['Re-admit ICU']),p=>String(p['สถานะ']==null?'':p['สถานะ']),null];
+const CF_GET=[null,null,p=>String(fmtDate(p['Admit (Date)'])==null?'':fmtDate(p['Admit (Date)'])),p=>String(String(p['Admit (Time)']||'').slice(0,5)==null?'':String(p['Admit (Time)']||'').slice(0,5)),p=>String(p['เตียง']==null?'':p['เตียง']),p=>String(p['ชื่อ-สกุล']==null?'':p['ชื่อ-สกุล']),p=>String(p['HN']==null?'':p['HN']),p=>String(p['อายุ']==null?'':p['อายุ']),p=>String(p['U/D']==null?'':p['U/D']),p=>String(p['ยาเดิม']==null?'':p['ยาเดิม']),p=>String(p['Last dose taken (Date)']?fmtDate(p['Last dose taken (Date)'])+' '+String(p['Last dose taken (Time)']||'').slice(0,5):''==null?'':p['Last dose taken (Date)']?fmtDate(p['Last dose taken (Date)'])+' '+String(p['Last dose taken (Time)']||'').slice(0,5):''),p=>String(p['Diagnosis แรกรับ']==null?'':p['Diagnosis แรกรับ']),p=>String(p['แพทย์เจ้าของไข้']==null?'':p['แพทย์เจ้าของไข้']),p=>String(p['ประเภทผู้ป่วย']==null?'':p['ประเภทผู้ป่วย']),p=>String(fmtDate(p['D/C (Date)'])==null?'':fmtDate(p['D/C (Date)'])),p=>String(p['Admit (Date)']?daysBetween(p['Admit (Date)'],p['D/C (Date)']||localToday()):''==null?'':p['Admit (Date)']?daysBetween(p['Admit (Date)'],p['D/C (Date)']||localToday()):''),p=>String(p['เหตุผลจำหน่าย']==null?'':p['เหตุผลจำหน่าย']),p=>String((p['รับยาเดิมก่อน D/C 24 ชม.']||'')+' '+(p['เหตุผลไม่ได้รับยาเดิม']||'')==null?'':(p['รับยาเดิมก่อน D/C 24 ชม.']||'')+' '+(p['เหตุผลไม่ได้รับยาเดิม']||'')),p=>String(p['ผู้บันทึก D/C']==null?'':p['ผู้บันทึก D/C']),p=>String(p['Apache IV Score']==null?'':p['Apache IV Score']),p=>String((()=>{try{return (JSON.parse(p['Pressure Injury']||'[]')||[]).map(e=>e.grade||'').join(', ');}catch(e){return ''}})()==null?'':(()=>{try{return (JSON.parse(p['Pressure Injury']||'[]')||[]).map(e=>e.grade||'').join(', ');}catch(e){return ''}})()),p=>String(p['Falling']==null?'':p['Falling']),p=>String(p['CPR']==='Yes'?'CPR':''==null?'':p['CPR']==='Yes'?'CPR':''),p=>String(p['Unplanned CPR']==null?'':p['Unplanned CPR']),p=>String(p['Unplanned ICU']==null?'':p['Unplanned ICU']),p=>String(p['Re-admit ICU']==null?'':p['Re-admit ICU']),p=>String(p['สถานะ']==null?'':p['สถานะ']),null,p=>String(p['SOS Score']==null?'':p['SOS Score'])];
 function applyFilter(){
   const q=(document.getElementById('srch').value||'').toLowerCase();
   if(_draftView){_filtPts=draftPseudoRows(q.trim());_curPg=1;renderTbl();return;}
@@ -3198,8 +3198,9 @@ const PTX_COLS=[
  {k:'type',t:'ประเภท',f:p=>p['ประเภทผู้ป่วย']},
  {k:'rights',t:'สิทธิ',f:p=>p['สิทธิ']},
  {k:'apache',t:'Apache IV',f:p=>p['Apache IV Score']},
+ {k:'sos',t:'SOS',f:p=>p['SOS Score']},
  {k:'vent',t:'Ventilator',f:p=>p['Ventilator (Name)']},
- {k:'pi',t:'Bedsore',f:p=>{try{return (JSON.parse(p['Pressure Injury']||'[]')||[]).map(e=>e.grade||'').join(', ');}catch(e){return '';}}},
+ {k:'pi',t:'Bedsore',f:p=>{try{const g=(JSON.parse(p['Pressure Injury']||'[]')||[]).map(e=>e.grade||'').join(', ');return g||(p['Pressure sore']==='ไม่มี'?'ไม่มี':'');}catch(e){return '';}}},
  {k:'braden',t:'Braden',f:p=>p['Braden Score']},
  {k:'cpr',t:'CPR',f:p=>p['CPR']==='Yes'?'CPR':''},
  {k:'unCpr',t:'Unplanned CPR',f:p=>p['Unplanned CPR']},
@@ -3271,7 +3272,7 @@ window.addEventListener('resize',()=>{try{ptFreeze();}catch(e){}});
 function renderTbl(){
   updateDraftCnt();
   const s=(_curPg-1)*pgSz,e=Math.min(s+pgSz,_filtPts.length),rows=_filtPts.slice(s,e);
-  if(!rows.length){document.getElementById('ptTbl').innerHTML=`<tr><td colspan="25" class="loading-msg">${_draftView?'ยังไม่มีข้อมูลร่าง':'ไม่พบข้อมูล'}</td></tr>`;document.getElementById('pgInfo').textContent='ไม่พบข้อมูล';return;}
+  if(!rows.length){document.getElementById('ptTbl').innerHTML=`<tr><td colspan="26" class="loading-msg">${_draftView?'ยังไม่มีข้อมูลร่าง':'ไม่พบข้อมูล'}</td></tr>`;document.getElementById('pgInfo').textContent='ไม่พบข้อมูล';return;}
   const m=parseInt(document.getElementById('fMonth').value),yr=parseInt(document.getElementById('fYear').value);
   
   // คำนวณลำดับปีงบ (ต.ค.-ก.ย.) เริ่ม1ใหม่ทุกต.ค.
@@ -3322,14 +3323,15 @@ function renderTbl(){
       <td style="font-size:10.5px;text-align:center">${(()=>{const v=p['รับยาเดิมก่อน D/C 24 ชม.'];if(!v)return '<span style="color:#9ca3af">รอ</span>';return v==='ใช่'?'<span style="color:#2e7d32;font-weight:700">ใช่</span>':'<span style="color:#c62828;font-weight:700" title="'+esc(p['เหตุผลไม่ได้รับยาเดิม']||'')+'">ไม่</span>'+(p['เหตุผลไม่ได้รับยาเดิม']?'<div style="font-size:9.5px;color:#6b7280;white-space:normal;max-width:110px">'+esc(p['เหตุผลไม่ได้รับยาเดิม'])+'</div>':'');})()}</td>
       <td style="font-size:10.5px;white-space:nowrap">${p['ผู้บันทึก D/C']||'-'}</td>
       <td style="text-align:center;font-weight:700;color:#c62828">${p['Apache IV Score']||'-'}</td>
-      <td style="text-align:center;font-size:10px">${(()=>{try{const ev=JSON.parse(p['Pressure Injury']||'[]');return ev.length?ev.map(e=>e.grade||'').join(', '):'-';}catch(e){return '-';}})()}</td>
+      <td style="text-align:center;font-weight:700;color:${Number(p['SOS Score'])>=4?'#c62828':'inherit'}">${p['SOS Score']!==undefined&&String(p['SOS Score']).trim()!==''?p['SOS Score']:'-'}</td>
+      <td style="text-align:center;font-size:10px">${(()=>{try{const ev=JSON.parse(p['Pressure Injury']||'[]');return ev.length?ev.map(e=>(e.grade||'')+(e.date?' ('+fmtDate(e.date)+')':'')).join(', '):(p['Pressure sore']==='ไม่มี'?'ไม่มี':'-');}catch(e){return '-';}})()}</td>
       <td>${fl?`<span class="${flC}">${fl}</span>`:'-'}</td>
       <td style="text-align:center;font-size:11px">${(()=>{const b=p['Braden Score'];if(b===undefined||b==='')return '-';const r=kxBrRisk(Number(b));return '<b style="color:'+r[1]+'" title="'+r[0]+'">'+b+'</b>';})()}</td>
       <td style="text-align:center">${p['CPR']==='Yes'?'<span style="color:#c62828;font-weight:700">CPR</span>':'-'}</td>
       <td style="text-align:center;font-size:11px">${p['Unplanned CPR']==='ใช่'?'<span style="color:#c62828;font-weight:700">ใช่</span>':(p['Unplanned CPR']==='ไม่ใช่'?'ไม่ใช่':'-')}</td>
       <td style="text-align:center;font-size:11px">${p['Unplanned ICU']==='ใช่'?'<span style="color:#c62828;font-weight:700">ใช่</span>':(p['Unplanned ICU']==='ไม่ใช่'?'ไม่ใช่':'-')}</td>
       <td style="text-align:center;font-size:11px">${p['Re-admit ICU']==='ใช่'?'<span style="color:#c62828;font-weight:700">ใช่</span>':(p['Re-admit ICU']==='ไม่ใช่'?'ไม่ใช่':'-')}</td>
-      <td>${isDr?'<span class="badge" style="background:#fff3cd;color:#8a6100">ร่าง</span>':`<span class="badge ${st==='จำหน่ายแล้ว'?'b-dc':'b-admit'}">${st}</span>`}</td>
+      <td>${isDr?'<span class="badge" style="background:#fff3cd;color:#8a6100" title="ร่างโดย '+esc(p._draftBy)+'">ร่าง</span>'+(p._draftBy?'<div style="font-size:9px;color:#8a6100;white-space:nowrap">'+esc(p._draftBy)+'</div>':''):`<span class="badge ${st==='จำหน่ายแล้ว'?'b-dc':'b-admit'}">${st}</span>`}</td>
       <td><span style="display:flex;gap:2px">
         ${isDr?`<button class="btn btn-outline btn-sm" title="เปิดร่างเพื่อกรอกต่อ/บันทึกจริง" onclick="openDraft('${esc(p._draftId)}')">✏️</button><button class="btn btn-danger btn-sm" title="ลบร่าง" onclick="deleteDraft('${esc(p._draftId)}')">🗑️</button>`:`
         ${kxAllowed()?`<button class="btn btn-outline btn-sm" title="Kardex" onclick="openKardex('${esc(pid)}',{m:${m},y:${yr},ro:1})">📋</button>`:''}
@@ -3432,9 +3434,9 @@ function markBedOccupied(){   // เตียงที่มีผู้ป่�
 }
 function openAdd(){editPtId=null;_draftId=null;_draftDirty=false;document.getElementById('modalTitle').textContent='เพิ่มผู้ป่วยใหม่';buildForm({});markBedOccupied();document.getElementById('ptModal').classList.add('open');draftCheck();}
 function openEdit(id,m,yr){const p=_pts.find(x=>(x.id||String(x._row))===id);if(!p)return;editPtId=id;_draftId=null;_draftDirty=false;document.getElementById('modalTitle').textContent='แก้ไขข้อมูลผู้ป่วย';buildForm(p);markBedOccupied();document.getElementById('ptModal').classList.add('open');draftCheck();}
-function closeModal(){draftSave();_draftDirty=false;document.getElementById('ptModal').classList.remove('open');}
+function closeModal(){draftSave();const pid=(!editPtId&&_draftId)?_draftId:null;_draftDirty=false;document.getElementById('ptModal').classList.remove('open');if(pid){clearTimeout(_pushT);draftPush(pid);}}
 // ── ข้อมูลร่าง: เก็บค่าที่กรอกไว้ในเครื่องนี้ (localStorage) กันข้อมูลหาย · ผู้ป่วยใหม่ที่ร่างไว้ดูได้ที่ปุ่ม "ข้อมูลร่าง" ──
-let _draftDirty=false,_draftT=null,_draftId=null,_draftView=false;
+let _draftDirty=false,_draftT=null,_pushT=null,_draftId=null,_draftView=false,_drafts=[],_draftLoadAt=0;
 const DRAFT_TTL=3*24*3600*1000,DRAFT_N_TTL=30*24*3600*1000,DRAFT_N='icuDraftN:';
 function draftKey(){
   if(editPtId)return 'icuDraft:'+editPtId+':'+document.getElementById('fMonth').value+'-'+document.getElementById('fYear').value;
@@ -3446,19 +3448,45 @@ function draftSave(){
   if(!editPtId&&!_draftId)_draftId='d'+Date.now();
   try{localStorage.setItem(draftKey(),JSON.stringify({t:Date.now(),by:(currentUser&&currentUser.fullname)||'',v:draftCollect()}));
     const st=document.getElementById('draftStat');if(st)st.textContent='📝 ร่างอัตโนมัติ '+new Date().toTimeString().slice(0,5);}catch(e){}
+  if(!editPtId&&_draftId){const id=_draftId;clearTimeout(_pushT);_pushT=setTimeout(()=>draftPush(id),2500);}
   updateDraftCnt();
 }
 function draftSched(){_draftDirty=true;clearTimeout(_draftT);_draftT=setTimeout(draftSave,800);}
-function draftClear(){clearTimeout(_draftT);_draftDirty=false;const k=draftKey();if(k){try{localStorage.removeItem(k);}catch(e){}}const b=document.getElementById('draftBar');if(b)b.style.display='none';updateDraftCnt();}
+function draftClear(){clearTimeout(_draftT);clearTimeout(_pushT);_draftDirty=false;const k=draftKey();if(k){try{localStorage.removeItem(k);}catch(e){}}
+  if(!editPtId&&_draftId){const id=_draftId;_drafts=_drafts.filter(x=>x.id!==id);api('deleteDraft',{},{id}).catch(()=>{});_draftId=null;}
+  const b=document.getElementById('draftBar');if(b)b.style.display='none';updateDraftCnt();}
 function draftRead(){try{const k=draftKey();if(!k)return null;const d=JSON.parse(localStorage.getItem(k)||'null');if(!d||!d.v||Date.now()-d.t>DRAFT_TTL)return null;return d;}catch(e){return null;}}
-// รายการร่างผู้ป่วยใหม่ทั้งหมดในเครื่องนี้ (ใหม่สุดก่อน)
-function draftList(){
+// ร่างผู้ป่วยใหม่: ฝั่งเซิร์ฟเวอร์ (ทุกเครื่องเห็นร่วมกัน) + ฉบับในเครื่องที่ยังส่งขึ้นเซิร์ฟเวอร์ไม่สำเร็จ
+function draftLocal(){
   const out=[];
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf(DRAFT_N)!==0)continue;
     try{const d=JSON.parse(localStorage.getItem(k));if(!d||!d.v)continue;if(Date.now()-d.t>DRAFT_N_TTL){localStorage.removeItem(k);i--;continue;}out.push({id:k.slice(DRAFT_N.length),t:d.t,by:d.by||'',v:d.v});}catch(e){}}}catch(e){}
-  return out.sort((a,b)=>b.t-a.t);
+  return out;
 }
-function updateDraftCnt(){const n=draftList().length;const c=document.getElementById('draftCnt');if(c)c.textContent=n?'('+n+')':'';const b=document.getElementById('draftViewBtn');if(b){b.classList.toggle('btn-primary',_draftView);b.classList.toggle('btn-outline',!_draftView);}}
+function draftList(){
+  const m={};_drafts.forEach(d=>{m[d.id]=d;});
+  draftLocal().forEach(d=>{if(!m[d.id]||d.t>=m[d.id].t)m[d.id]=Object.assign({},d,{local:true});});
+  return Object.values(m).sort((a,b)=>b.t-a.t);
+}
+async function draftPush(id){
+  let raw=null;try{raw=JSON.parse(localStorage.getItem(DRAFT_N+id)||'null');}catch(e){}
+  if(!raw)return true;
+  try{
+    const r=await api('saveDraft',{},{id,v:raw.v,by:raw.by});
+    try{const cur=JSON.parse(localStorage.getItem(DRAFT_N+id)||'null');if(cur&&cur.t===raw.t)localStorage.removeItem(DRAFT_N+id);}catch(e){}
+    const rec={id,t:(r&&r.t)||raw.t,by:raw.by,v:raw.v},i=_drafts.findIndex(x=>x.id===id);if(i>=0)_drafts[i]=rec;else _drafts.push(rec);
+    updateDraftCnt();return true;
+  }catch(e){return false;}
+}
+async function loadDrafts(force){
+  if(!currentUser)return;
+  if(!force&&Date.now()-_draftLoadAt<60000)return;
+  _draftLoadAt=Date.now();
+  try{const r=await api('listDrafts');if(Array.isArray(r))_drafts=r;}catch(e){updateDraftCnt();return;}
+  for(const d of draftLocal()){await draftPush(d.id);}      // ส่งฉบับที่ค้างในเครื่องขึ้นเซิร์ฟเวอร์
+  updateDraftCnt();if(_draftView)applyFilter();
+}
+function updateDraftCnt(){try{const n=draftList().length;const c=document.getElementById('draftCnt');if(c)c.textContent=n?'('+n+')':'';const b=document.getElementById('draftViewBtn');if(b){b.classList.toggle('btn-primary',_draftView);b.classList.toggle('btn-outline',!_draftView);}}catch(e){}}
 function draftCheck(){
   const b=document.getElementById('draftBar'),sv=document.getElementById('draftSaveBtn');if(!b)return;
   if(sv)sv.style.display=editPtId?'none':'';
@@ -3476,11 +3504,14 @@ function draftRestore(){
   toast('กู้คืนร่างแล้ว — ตรวจสอบข้อมูลแล้วกด บันทึก');
 }
 // ปุ่ม "📝 ร่าง" ในฟอร์ม: เก็บเป็นร่างแล้วปิด (ยังไม่ลงข้อมูลจริง)
-function saveDraftClose(){
+async function saveDraftClose(){
   if(editPtId)return;
-  if(!Object.entries(draftCollect()).some(([k,v])=>v&&!/Admit \((Date|Time)\)/.test(k)&&v!=='ICU1'&&['ชื่อ-สกุล','HN','อายุ'].includes(k))){toast('กรอกอย่างน้อย ชื่อ-สกุล / HN / อายุ ก่อนเก็บร่าง',true);return;}
-  _draftDirty=true;draftSave();_draftDirty=false;document.getElementById('ptModal').classList.remove('open');
-  toast('เก็บเป็นร่างแล้ว 📝 — ดูได้ที่ปุ่ม "ข้อมูลร่าง"');
+  if(!['ชื่อ-สกุล','HN','อายุ'].some(k=>{const e=document.querySelector('#modalBd [name="'+k+'"]');return e&&String(e.value||'').trim();})){toast('กรอกอย่างน้อย ชื่อ-สกุล / HN / อายุ ก่อนเก็บร่าง',true);return;}
+  _draftDirty=true;draftSave();_draftDirty=false;clearTimeout(_pushT);
+  const id=_draftId;showLoad('กำลังเก็บร่าง...');
+  const ok=await draftPush(id);hideLoad();
+  document.getElementById('ptModal').classList.remove('open');
+  toast(ok?'เก็บเป็นร่างแล้ว 📝 — เครื่องอื่นเห็นได้ที่ปุ่ม "ข้อมูลร่าง"':'เก็บร่างไว้ในเครื่องนี้แล้ว แต่ส่งขึ้นเซิร์ฟเวอร์ไม่สำเร็จ (ระบบจะลองส่งใหม่เอง · ตรวจว่า Deploy Code.gs ล่าสุดแล้ว)',!ok);
   if(_draftView)applyFilter();
 }
 // ปุ่ม "ยกเลิก": ถ้ามีการกรอกค้างอยู่ ถามก่อนทิ้ง
@@ -3495,15 +3526,21 @@ function openDraft(id){
   document.getElementById('modalTitle').textContent='เพิ่มผู้ป่วยใหม่ (ร่าง)';
   buildForm(Object.assign({},r.v));markBedOccupied();document.getElementById('ptModal').classList.add('open');draftCheck();
 }
-function deleteDraft(id){
-  if(!confirm('ลบร่างนี้ทิ้ง? (ลบแล้วกู้คืนไม่ได้)'))return;
+async function deleteDraft(id){
+  if(!confirm('ลบร่างนี้ทิ้ง? (ลบแล้วกู้คืนไม่ได้ และเครื่องอื่นจะไม่เห็นด้วย)'))return;
+  showLoad('กำลังลบร่าง...');
+  try{await api('deleteDraft',{},{id});}
+  catch(e){if(!/Unknown action/i.test(String(e.message))){hideLoad();toast('ลบร่างไม่สำเร็จ: '+e.message,true);return;}}
+  hideLoad();
   try{localStorage.removeItem(DRAFT_N+id);}catch(e){}
+  _drafts=_drafts.filter(x=>x.id!==id);
   updateDraftCnt();applyFilter();
 }
 function toggleDraftView(){
   _draftView=!_draftView;
   const bar=document.getElementById('draftModeBar');if(bar)bar.style.display=_draftView?'block':'none';
   _curPg=1;updateDraftCnt();applyFilter();
+  if(_draftView)loadDrafts(true);
 }
 // แปลงร่างเป็นแถวเทียมให้ตารางเดิมแสดงได้
 function draftPseudoRows(q){
@@ -3513,6 +3550,8 @@ function draftPseudoRows(q){
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.isTrusted&&e.target&&e.target.closest&&e.target.closest('#modalBd')&&document.getElementById('ptModal').classList.contains('open'))draftSched();},true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)draftSave();});
 window.addEventListener('pagehide',draftSave);
+setInterval(()=>{if(currentUser&&!document.hidden)loadDrafts();},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadDrafts();});
 function switchTab(tid){if(tid==='tab-dc'){try{const st=document.getElementById('statusSel'),d=document.querySelector('#modalBd [name="D/C (Date)"]');if((st&&st.value==='จำหน่ายแล้ว')||(d&&d.value))dxFinalPrefill();}catch(e){}}document.querySelectorAll('.modal-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tid));document.querySelectorAll('.modal-panel').forEach(p=>p.classList.toggle('active',p.id===tid));}
 
 // ── Braden Score แรกรับ: กรอกคะแนนรวมเอง (6–23) เหมือน Falling — ระบบบอกระดับความเสี่ยงให้ ──
@@ -3545,6 +3584,14 @@ function admSectionHtml(p,mode,req,pre){
         ${H('Apache IV Mortality','apm')}
       </div>`;
 }
+// ── แผลกดทับในฟอร์มผู้ป่วย: ใช้ข้อมูลชุดเดียวกับ Kardex ('Pressure Injury' = [{date,grade}]) ──
+function ptPiRows(p){let ev=[];try{ev=JSON.parse(p['Pressure Injury']||'[]');}catch(e){ev=[];}return Array.isArray(ev)?ev:[];}
+function ptPiHas(p){const v=String(p['Pressure sore']||'').trim();return v||(ptPiRows(p).length?'มี':'');}
+function ptPiRowHtml(e){return `<div class="kx-pirow" style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><select class="pt-pi-g" onchange="ptPiSync()" style="flex:1"><option value="">-- เกรด --</option>${KX_PI_GRADES.map(g=>`<option value="${g}"${g===(e&&e.grade)?' selected':''}>${g}</option>`).join('')}</select><input class="pt-pi-d" type="date" name="_piDate" onchange="ptPiSync()" value="${_ha((e&&e.date)?String(e.date).slice(0,10):'')}" style="flex:1"><button type="button" class="btn btn-danger btn-sm" title="ลบรายการนี้" onclick="this.closest('.kx-pirow').remove();ptPiSync()">✕</button></div>`;}
+function ptPiRead(){return Array.from(document.querySelectorAll('#ptPiList .kx-pirow')).map(r=>({date:((r.querySelector('input[type="date"].pt-pi-d')||{}).value)||'',grade:r.querySelector('.pt-pi-g').value})).filter(x=>x.grade&&x.date).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);}
+function ptPiSync(){const h=document.querySelector('#modalBd input[name="Pressure Injury"]');if(h){const ev=ptPiRead();h.value=ev.length?JSON.stringify(ev):'';}}
+function ptPiAdd(){const l=document.getElementById('ptPiList');if(!l)return;l.insertAdjacentHTML('beforeend',ptPiRowHtml({}));try{enhanceDates&&enhanceDates(l);}catch(e){}}
+function ptPiToggle(){const v=(document.querySelector('#modalBd select[name="Pressure sore"]')||{}).value,b=document.getElementById('ptPiBox');if(b)b.style.display=v==='มี'?'block':'none';if(v==='มี'&&!document.querySelector('#ptPiList .kx-pirow'))ptPiAdd();}
 function buildForm(p){
   const now=new Date(),todayV=now.toISOString().split('T')[0],timeV=now.toTimeString().substring(0,5);
   const isDC=!!(p['D/C (Date)']);
@@ -3678,7 +3725,7 @@ function buildForm(p){
           <label>เขียน Last dose ส่งห้องยาหรือไม่ <span class="req">*</span> <span class="auto-badge">บังคับเมื่อ ยาเดิม = มี</span></label>
           <select name="Last dose ส่งห้องยา" style="width:100%;max-width:240px"><option value="">-- เลือก --</option><option value="ใช่" ${p['Last dose ส่งห้องยา']==='ใช่'?'selected':''}>ใช่</option><option value="ไม่" ${p['Last dose ส่งห้องยา']==='ไม่'?'selected':''}>ไม่</option></select>
         </div>
-        ${fg('Ward/Hospital จำหน่าย',searchSelAdd('Ward/Hospital',o('dcWard'),'dcWard',p['Ward/Hospital']||''))}
+        ${fg('Ward/Hospital จำหน่าย',sel('Ward/Hospital',(()=>{const l=(o('dcWard')||[]).slice(),v=String(p['Ward/Hospital']||'').trim();if(v&&!l.map(x=>String(x).trim()).includes(v))l.push(v);return l;})(),p['Ward/Hospital'],'dcWard'))}
         ${fg('ผู้บันทึก D/C',sel('ผู้บันทึก D/C',o('recorderDC'),p['ผู้บันทึก D/C'],'recorderDC'))}
         ${fg('รวมวันนอน',`<input type="number" name="รวมวันนอน" value="${p['รวมวันนอน']||''}" readonly style="background:#f0f0f0">`,'','auto')}
         ${fg('CPR',`<select name="CPR" onchange="cprRefresh()"><option value="">-- เลือก --</option>${['Yes','No'].map(v=>`<option value="${v}" ${p['CPR']===v?'selected':''}>${v}</option>`).join('')}</select>`,'','จำเป็นเมื่อ D/C',true)}
@@ -3729,7 +3776,12 @@ function buildForm(p){
       <div class="fsec"><div class="fsec-title">การประเมินความเสี่ยง</div><div class="fgrid">
         ${fg('Falling score',inp('Falling','number',p['Falling']),'','บังคับกรอก (ถ้าไม่เสี่ยงใส่ 0)',true)}
         ${fg('Braden score',inp('Braden Score','number',p['Braden Score'],'min="6" max="23" step="1" oninput="brRiskUpd(this)"')+'<div id="brRiskHint" style="font-size:12px;margin-top:3px">'+brRiskHint(p['Braden Score'])+'</div>','','บังคับกรอก (6–23)',true)}
-        <div style="grid-column:1/-1;background:#f9fafb;border:1px solid var(--g200);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7">ℹ️ สัญญาณชีพแรกรับ (NEWS2 · SOS) และ Apache IV / SOFA ย้ายไปกรอกที่ <b>Kardex</b> แล้ว<br>ค่าที่บันทึกไว้: NEWS2 <b>${esc(String(p['Kardex: NEWS2 แรกรับ']||'-'))}</b> · SOS <b>${esc(String(p['SOS Score']||'-'))}</b> · SOFA <b>${esc(String(p['Kardex: SOFA แรกรับ']||'-'))}</b> · Apache IV <b>${esc(String(p['Apache IV Score']||'-'))}</b></div>
+        ${fg('SOS Score',inp('SOS Score','number',p['SOS Score'],'min="0" max="20" step="1"'),'','กรอกคะแนนเอง (ถ้ามี)')}
+        ${fg('Pressure sore (แผลกดทับ)',`<select name="Pressure sore" onchange="ptPiToggle()" style="width:100%;max-width:240px"><option value="">-- เลือก --</option><option value="มี"${ptPiHas(p)==='มี'?' selected':''}>มี</option><option value="ไม่มี"${ptPiHas(p)==='ไม่มี'?' selected':''}>ไม่มี</option></select>`,'','')}
+        <div class="fg full" id="ptPiBox" style="display:${ptPiHas(p)==='มี'?'block':'none'}"><label>รายละเอียดแผลกดทับ <span class="req">*</span> <span class="auto-badge">เกรด + วันที่พบ</span></label>
+          <div id="ptPiList">${ptPiRows(p).map(ptPiRowHtml).join('')}</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="ptPiAdd()">➕ เพิ่มแผลกดทับ</button>
+          <input type="hidden" name="Pressure Injury" value="${_ha(String(p['Pressure Injury']||''))}"></div>
       </div></div>`,
     'tab-infection':`
       <div class="fsec"><div class="fsec-title">ข้อมูลการติดเชื้อ (HAI)</div><div class="fgrid">
@@ -4248,6 +4300,10 @@ async function savePatient(){
   }
   // ─────────────────────────────────────────────────────────
 
+  ptPiSync();
+  Object.keys(data).forEach(k=>{if(k.charAt(0)==='_')delete data[k];});
+  data['Pressure Injury']=(document.querySelector('#modalBd input[name="Pressure Injury"]')||{}).value||'';
+  if(data['Pressure sore']==='ไม่มี')data['Pressure Injury']='';
   const baseReq={'ชื่อ-สกุล':'ชื่อ-สกุล','HN':'HN','อายุ':'อายุ','สิทธิ':'สิทธิ์','Admit (Date)':'วันที่ Admit','Admit (Time)':'เวลา Admit','เตียง':'เตียง','การรับ':'ประเภทการรับ','ผู้บันทึก Admit':'ผู้บันทึก Admit','Unplanned ICU':'Unplanned ICU','Re-admit ICU':'Re-admit ICU','ประเภทผู้ป่วย':'ประเภทผู้ป่วย','ผ่าตัด':'ผ่าตัด','Diagnosis แรกรับ':'Diagnosis แรกรับ (Dx)','U/D':'โรคประจำตัว (U/D)'};
   if(data['การรับ']!=='ยกมา') baseReq['Ward ที่รับ']='Ward ที่รับ';
   if(data['รับยาเดิมก่อน D/C 24 ชม.']!=='ไม่')data['เหตุผลไม่ได้รับยาเดิม']='';
@@ -4266,6 +4322,7 @@ async function savePatient(){
   if(String(data['Falling']??'').trim()===''&&strictReq)missing.push('Falling score (การประเมิน Falling)');
   if(!String(data['Braden Score']||'').trim()){if(strictReq)missing.push('Braden score');}
   else if(!(Number(data['Braden Score'])>=6&&Number(data['Braden Score'])<=23)){toast('Braden score ต้องอยู่ระหว่าง 6–23',true);return;}
+  if(data['Pressure sore']==='มี'&&!data['Pressure Injury'])missing.push('แผลกดทับ: เกรดและวันที่พบ');
   if(missing.length){toast('กรุณากรอก: '+missing.join(', '),true);return;}
   // ── Consult: ต้องตอบว่ามีแผนกที่ Consult หรือไม่ (ผู้ป่วยใหม่ หรือเมื่อมีการแก้ส่วนนี้) ถ้า Yes ต้องเลือกแผนกและแพทย์ให้ครบทุกแถว ──
   if(!editPtId||_consultDirty){

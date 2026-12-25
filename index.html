@@ -1676,6 +1676,7 @@ textarea.kx-in{overflow:hidden}
   <div class="modal">
     <div class="modal-hd"><h2 id="modalTitle">เพิ่มผู้ป่วยใหม่</h2><button class="modal-x" onclick="closeModal()">✕</button></div>
     <div class="modal-tabs" id="modalTabs"></div>
+    <div id="draftBar" style="display:none;background:#fff8e1;border-bottom:1px solid #ffe082;padding:8px 14px;font-size:13px"></div>
     <div class="modal-bd" id="modalBd"></div>
     <div class="modal-ft">
       <button class="btn btn-outline" onclick="closeModal()">ยกเลิก</button>
@@ -1910,7 +1911,7 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('ope
 // ทุกครั้งที่ปล่อยเวอร์ชันใหม่: แก้ APP_VERSION ในไฟล์นี้ และ APP_LATEST_VERSION ใน Code.gs ให้เป็นเลขเดียวกัน
 // รูปแบบ 'YYYY-MM-DD.NN' (เทียบเป็นข้อความได้ — เวอร์ชันใหม่กว่าจะมีค่ามากกว่า)
 // ============================================================
-const APP_VERSION='2026-10-17.99';
+const APP_VERSION='2026-10-17.102';
 let _updateDismissedAt=0,_lastUpdateCheck=0;
 
 async function checkAppUpdate(force=false){
@@ -3457,17 +3458,48 @@ function markBedOccupied(){   // เตียงที่มีผู้ป่�
     if(b&&occ[b]){op.disabled=true;op.textContent=b+' — ไม่ว่าง';op.style.color='#9e9e9e';}});
   if(sel.selectedOptions[0]&&sel.selectedOptions[0].disabled)sel.value='';
 }
-function openAdd(){editPtId=null;document.getElementById('modalTitle').textContent='เพิ่มผู้ป่วยใหม่';buildForm({});markBedOccupied();document.getElementById('ptModal').classList.add('open');}
-function openEdit(id,m,yr){const p=_pts.find(x=>(x.id||String(x._row))===id);if(!p)return;editPtId=id;document.getElementById('modalTitle').textContent='แก้ไขข้อมูลผู้ป่วย';buildForm(p);markBedOccupied();document.getElementById('ptModal').classList.add('open');}
-function closeModal(){document.getElementById('ptModal').classList.remove('open');}
+function openAdd(){editPtId=null;_draftDirty=false;document.getElementById('modalTitle').textContent='เพิ่มผู้ป่วยใหม่';buildForm({});markBedOccupied();document.getElementById('ptModal').classList.add('open');draftCheck();}
+function openEdit(id,m,yr){const p=_pts.find(x=>(x.id||String(x._row))===id);if(!p)return;editPtId=id;_draftDirty=false;document.getElementById('modalTitle').textContent='แก้ไขข้อมูลผู้ป่วย';buildForm(p);markBedOccupied();document.getElementById('ptModal').classList.add('open');draftCheck();}
+function closeModal(){draftSave();_draftDirty=false;document.getElementById('ptModal').classList.remove('open');}
+// ── ร่างอัตโนมัติ: เก็บค่าที่กรอกไว้ในเครื่องนี้ (localStorage) กันข้อมูลหายตอนหลุด/ปิดหน้าจอ/ติดธุระ ──
+let _draftDirty=false,_draftT=null;
+const DRAFT_TTL=3*24*3600*1000;
+function draftKey(){return 'icuDraft:'+(editPtId?editPtId+':'+document.getElementById('fMonth').value+'-'+document.getElementById('fYear').value:'new');}
+function draftCollect(){const d={};document.querySelectorAll('#modalBd input,#modalBd select,#modalBd textarea').forEach(el=>{if(el.name&&el.type!=='password'&&el.type!=='file')d[el.name]=el.value;});return d;}
+function draftSave(){
+  if(!_draftDirty||!document.getElementById('ptModal').classList.contains('open'))return;
+  try{localStorage.setItem(draftKey(),JSON.stringify({t:Date.now(),by:(currentUser&&currentUser.fullname)||'',v:draftCollect()}));
+    const st=document.getElementById('draftStat');if(st)st.textContent='📝 ร่างอัตโนมัติ '+new Date().toTimeString().slice(0,5);}catch(e){}
+}
+function draftSched(){_draftDirty=true;clearTimeout(_draftT);_draftT=setTimeout(draftSave,800);}
+function draftClear(){clearTimeout(_draftT);_draftDirty=false;try{localStorage.removeItem(draftKey());}catch(e){}const b=document.getElementById('draftBar');if(b)b.style.display='none';}
+function draftRead(){try{const d=JSON.parse(localStorage.getItem(draftKey())||'null');if(!d||!d.v||Date.now()-d.t>DRAFT_TTL){return null;}return d;}catch(e){return null;}}
+function draftCheck(){
+  const b=document.getElementById('draftBar');if(!b)return;
+  const d=draftRead();
+  if(!d){b.style.display='block';b.style.background='#f9fafb';b.style.borderBottomColor='var(--g200)';b.innerHTML='<span id="draftStat" style="color:#6b7280;font-size:12px">📝 ระบบเก็บร่างให้อัตโนมัติขณะกรอก — ปิดหน้าหรือหลุดแล้วกลับมากู้คืนได้</span>';return;}
+  const t=new Date(d.t),nm=(d.v['ชื่อ-สกุล']||'').trim();
+  b.style.display='block';b.style.background='#fff8e1';b.style.borderBottomColor='#ffe082';
+  b.innerHTML='📝 พบร่างที่ยังไม่ได้บันทึก'+(nm?' ('+esc(nm)+')':'')+' · '+t.toLocaleDateString('th-TH',{day:'numeric',month:'short'})+' '+t.toTimeString().slice(0,5)+' <button class="btn btn-primary btn-sm" onclick="draftRestore()" style="margin-left:6px">กู้คืนร่าง</button> <button class="btn btn-outline btn-sm" onclick="draftClear();draftCheck()">ทิ้งร่าง</button> <span id="draftStat" style="color:#6b7280;font-size:12px"></span>';
+}
+function draftRestore(){
+  const d=draftRead();if(!d)return;
+  const base=editPtId?(_pts.find(x=>(x.id||String(x._row))===editPtId)||{}):{};
+  buildForm(Object.assign({},base,d.v));markBedOccupied();
+  _draftDirty=true;draftCheck();const bar=document.getElementById('draftBar');if(bar){bar.style.background='#e8f5e9';const st=document.getElementById('draftStat');if(st)st.textContent='✓ กู้คืนร่างแล้ว';}
+  toast('กู้คืนร่างแล้ว — ตรวจสอบข้อมูลแล้วกด บันทึก');
+}
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.isTrusted&&e.target&&e.target.closest&&e.target.closest('#modalBd')&&document.getElementById('ptModal').classList.contains('open'))draftSched();},true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)draftSave();});
+window.addEventListener('pagehide',draftSave);
 function switchTab(tid){if(tid==='tab-dc'){try{const st=document.getElementById('statusSel'),d=document.querySelector('#modalBd [name="D/C (Date)"]');if((st&&st.value==='จำหน่ายแล้ว')||(d&&d.value))dxFinalPrefill();}catch(e){}}document.querySelectorAll('.modal-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tid));document.querySelectorAll('.modal-panel').forEach(p=>p.classList.toggle('active',p.id===tid));}
 
 // ── Braden Score แรกรับ: กรอกคะแนนรวมเอง (6–23) เหมือน Falling — ระบบบอกระดับความเสี่ยงให้ ──
 function brRiskHint(v){const n=Number(v);if(v===''||v===null||v===undefined||!isFinite(n))return '';if(n<6||n>23)return '<span style="color:#c62828">คะแนนต้อง 6–23</span>';const r=kxBrRisk(n);return '<b style="color:'+r[1]+'">'+r[0]+'</b>';}
 function brRiskUpd(el){const h=document.getElementById('brRiskHint');if(h)h.innerHTML=brRiskHint(el.value);}
 function admToggle(){const d=document.getElementById('admInputs'),b=document.getElementById('admToggleBtn');if(!d)return;const open=d.style.display==='none';d.style.display=open?'block':'none';if(b)b.textContent=open?'🔽 ซ่อนช่องกรอกค่า':'🧮 คำนวณ Apache IV / คะแนนแรกรับ (กดเพื่อกรอกค่า)';if(open){try{admCalc();}catch(e){}d.scrollIntoView({block:'nearest'});}}
-function admSectionHtml(p,mode,req){
-  p=p||{};const H=(name,key,kx)=>mode==='kardex'?'<input type="hidden" data-adm="'+key+'"'+(kx?' data-kx="'+kx+'"':'')+'>':'<input type="hidden" name="'+name+'" data-adm="'+key+'" value="'+_ha(String(p[name]||''))+'">';
+function admSectionHtml(p,mode,req,pre){
+  p=p||{};pre=pre||{};const H=(name,key,kx)=>mode==='kardex'?'<input type="hidden" data-adm="'+key+'"'+(kx?' data-kx="'+kx+'"':'')+' value="'+_ha(String(pre[key]==null?'':pre[key]))+'">':'<input type="hidden" name="'+name+'" data-adm="'+key+'" value="'+_ha(String(p[name]||''))+'">';
   return `      <div class="fsec"><div class="fsec-title">คะแนนประเมินแรกรับ (กรอกค่า → คำนวณให้)${mode==='kardex'?(req?' <span class="req">* บังคับกรอกครั้งแรก</span>':''):''}</div>
         <div style="font-size:11px;color:#6b7280;margin-bottom:6px">กรอกเท่าที่มี — ช่องที่ซ้ำกัน (BT, HR, RR, SBP…) กรอกครั้งเดียวใช้คำนวณทุกคะแนน · ระบบเก็บเฉพาะคะแนนรวม</div>
         <div style="font-weight:700;font-size:12px;margin:4px 0">สัญญาณชีพแรกรับ (NEWS2 · SOS)</div>
@@ -3475,7 +3507,7 @@ function admSectionHtml(p,mode,req){
         ${mode==='form'?'<button type="button" id="admToggleBtn" class="btn btn-outline btn-sm" onclick="admToggle()" style="margin:2px 0 6px">🧮 คำนวณ Apache IV / คะแนนแรกรับ (กดเพื่อกรอกค่า)</button><div id="admInputs" style="display:none">':''}
         <div style="font-weight:700;font-size:12px;margin:4px 0">ค่า Lab / อื่นๆ (SOFA · Apache IV)</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:8px"><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">PaO₂ (mmHg)</div><input type="number" id="adm_pao2" min="20" max="700" step="1" placeholder="mmHg" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">FiO₂ (%)</div><input type="number" id="adm_fio2" min="21" max="100" step="1" placeholder="21–100" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"><label style="font-size:11px;display:flex;gap:4px;align-items:center;margin-top:4px"><input type="checkbox" id="adm_vt" onchange="admCalc()">ใช้เครื่องช่วยหายใจ</label></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">Platelet (x10³/µL)</div><input type="number" id="adm_plt" min="0" max="1500" step="1" placeholder="x10³" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">Bilirubin (mg/dL)</div><input type="number" id="adm_bil" min="0" max="60" step="0.1" placeholder="mg/dL" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">Creatinine (mg/dL)</div><input type="number" id="adm_cr" min="0" max="30" step="0.1" placeholder="mg/dL" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">GCS-E (1–4)</div><input type="number" id="adm_ge" min="1" max="4" step="1" placeholder="1–4" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">GCS-V (1–5 / T)</div><select id="adm_gv" onchange="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"><option value="">--</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option value="T">T (ใส่ท่อ)</option></select></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">GCS-M (1–6)</div><input type="number" id="adm_gm" min="1" max="6" step="1" placeholder="1–6" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">PaCO₂ (mmHg)</div><input type="number" id="adm_paco2" min="5" max="200" step="1" placeholder="mmHg" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">ABG pH</div><input type="number" id="adm_ph" min="6.5" max="8" step="0.01" placeholder="7.40" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">Na (mEq/L)</div><input type="number" id="adm_na" min="100" max="200" step="1" placeholder="mEq/L" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">BUN (mg/dL)</div><input type="number" id="adm_bun" min="0" max="300" step="1" placeholder="mg/dL" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">น้ำตาล (mg/dL)</div><input type="number" id="adm_bs" min="10" max="1500" step="1" placeholder="mg/dL" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">Albumin (g/dL)</div><input type="number" id="adm_alb" min="0.5" max="7" step="0.1" placeholder="g/dL" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">WBC (x10³/mm³)</div><input type="number" id="adm_wbc" min="0" max="500" step="0.1" placeholder="x10³" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">Hct (%)</div><input type="number" id="adm_hct" min="5" max="70" step="0.1" placeholder="%" oninput="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"></div><div><div style="font-size:11px;font-weight:600;margin-bottom:2px">ยากระตุ้นความดัน</div><select id="adm_vaso" onchange="admCalc()" style="padding:6px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;width:100%"><option value="0">ไม่ใช้ยากระตุ้นความดัน</option><option value="2">Dobutamine หรือ Dopamine ≤5</option><option value="3">Dopamine >5–15 หรือ Epi/Norepi ≤0.1</option><option value="4">Dopamine >15 หรือ Epi/Norepi >0.1</option></select></div></div>
-        ${mode==='kardex'?(req?'<span id="admReq"></span>':'')+'<label style="font-size:12px;display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="adm_nolab"> ยังไม่มีผล Lab (ข้าม SOFA / Apache IV — กรอกภายหลังที่ฟอร์มเพิ่มข้อมูลผู้ป่วย)</label><div class="kx-sys" style="font-size:11px;margin-bottom:4px">บันทึก Kardex แล้วช่องนี้จะหายไป ถ้าต้องการแก้ไข ให้ไปที่ฟอร์มเพิ่มข้อมูลผู้ป่วย → แท็บการประเมิน</div>':''}
+        ${mode==='kardex'?(req?'<span id="admReq"></span>':'')+'<label style="font-size:12px;display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="adm_nolab"> ยังไม่มีผล Lab (ข้าม SOFA / Apache IV — กลับมากรอกภายหลังได้ที่ Kardex)</label><div class="kx-sys" style="font-size:11px;margin-bottom:4px">กรอกเท่าที่มี ค่าคะแนนเดิมที่บันทึกไว้จะคงอยู่ถ้าไม่ได้กรอกใหม่ · แก้ไขได้ทุกครั้งที่กด “แก้ไข Kardex”</div>':''}
         ${mode==='form'?'<div style="font-size:12px;background:#f9fafb;padding:8px;border-radius:8px;border:1px solid var(--g200);line-height:1.9">SOFA: <span id="adm_sofares"><span class="kx-sys">-</span></span><br>GCS: <span id="adm_gcsres"><span class="kx-sys">-</span></span></div></div>':`        <div style="font-size:12px;background:#f9fafb;padding:8px;border-radius:8px;border:1px solid var(--g200);line-height:1.9">
           NEWS2: <span id="adm_n2res"><span class="kx-sys">-</span></span><br>
           SOS: <span id="adm_sosres"><span class="kx-sys">-</span></span><br>
@@ -3676,9 +3708,8 @@ function buildForm(p){
       <div class="fsec"><div class="fsec-title">การประเมินความเสี่ยง</div><div class="fgrid">
         ${fg('Falling score',inp('Falling','number',p['Falling']),'','บังคับกรอก (ถ้าไม่เสี่ยงใส่ 0)',true)}
         ${fg('Braden score',inp('Braden Score','number',p['Braden Score'],'min="6" max="23" step="1" oninput="brRiskUpd(this)"')+'<div id="brRiskHint" style="font-size:12px;margin-top:3px">'+brRiskHint(p['Braden Score'])+'</div>','','บังคับกรอก (6–23)',true)}
-        <div style="grid-column:1/-1;display:block;background:#f9fafb;border:1px solid var(--g200);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.7"><b>ค่าที่คำนวณจากสัญญาณชีพแรกรับ</b> <span style="font-size:11px;color:#6b7280">(กรอกสัญญาณชีพด้านล่าง · บังคับกรอก)</span><br>NEWS2: <span id="adm_n2res">${p['Kardex: NEWS2 แรกรับ']?'<b>'+p['Kardex: NEWS2 แรกรับ']+'</b>':'<span class="kx-sys">-</span>'}</span> &nbsp;·&nbsp; SOS: <span id="adm_sosres">${p['SOS Score']?'<b>'+p['SOS Score']+'</b>':'<span class="kx-sys">-</span>'}</span></div>
-      </div></div>
-${admSectionHtml(p,'form',false)}`,
+        <div style="grid-column:1/-1;background:#f9fafb;border:1px solid var(--g200);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7">ℹ️ สัญญาณชีพแรกรับ (NEWS2 · SOS) และ Apache IV / SOFA ย้ายไปกรอกที่ <b>Kardex</b> แล้ว<br>ค่าที่บันทึกไว้: NEWS2 <b>${esc(String(p['Kardex: NEWS2 แรกรับ']||'-'))}</b> · SOS <b>${esc(String(p['SOS Score']||'-'))}</b> · SOFA <b>${esc(String(p['Kardex: SOFA แรกรับ']||'-'))}</b> · Apache IV <b>${esc(String(p['Apache IV Score']||'-'))}</b></div>
+      </div></div>`,
     'tab-infection':`
       <div class="fsec"><div class="fsec-title">ข้อมูลการติดเชื้อ (HAI)</div><div class="fgrid">
         ${fg('VAP',sel('VAP',['ใช่','ไม่ใช่'],p['VAP']))}
@@ -4205,16 +4236,15 @@ async function savePatient(){
   // แพทย์เจ้าของไข้ และ SOS Score: บังคับกรอก — ผู้ป่วยใหม่ต้องมีเสมอ ส่วนผู้ป่วยเดิมที่ยังไม่เคยมีค่านี้ (บันทึกก่อนมีการบังคับ)
   // จะไม่ถูกบล็อกตอนแก้อย่างอื่น (เช่น D/C) แต่ถ้าเดิมมีค่าอยู่แล้วจะลบทิ้งให้ว่างไม่ได้
   const origP=editPtId?(_pts.find(x=>(x.id||String(x._row))===editPtId)||{}):{};
+  // บังคับกรอกกับผู้ป่วยใหม่ และผู้ป่วยที่ยัง admit อยู่ (แก้ไขตอนไหนก็ต้องครบ) — ยกเว้นรายที่จำหน่ายแล้วตั้งแต่ก่อนเปิดฟอร์ม (แก้ข้อมูลย้อนหลังได้)
+  const strictReq=!editPtId||String(origP['สถานะ']||'').trim()!=='จำหน่ายแล้ว';
   [['แพทย์เจ้าของไข้','แพทย์เจ้าของไข้'],['ยาเดิม','ยาเดิม (มี/ไม่มี)']].forEach(([k,label])=>{
-    if(!data[k]&&(!editPtId||String(origP[k]||'').trim()!==''))missing.push(label);
+    if(!data[k]&&strictReq)missing.push(label);
   });
   if(data['ยาเดิม']==='มี'&&(!data['Last dose taken (Date)']||!data['Last dose taken (Time)']))missing.push('Last dose taken (วันที่และเวลา)');
-  if(String(data['Falling']??'').trim()===''&&(!editPtId||String(origP['Falling']??'').trim()!==''))missing.push('Falling score (การประเมิน Falling)');
-  if(!String(data['Braden Score']||'').trim()){if(!editPtId||String(origP['Braden Score']||'').trim()!=='')missing.push('Braden score');}
+  if(String(data['Falling']??'').trim()===''&&strictReq)missing.push('Falling score (การประเมิน Falling)');
+  if(!String(data['Braden Score']||'').trim()){if(strictReq)missing.push('Braden score');}
   else if(!(Number(data['Braden Score'])>=6&&Number(data['Braden Score'])<=23)){toast('Braden score ต้องอยู่ระหว่าง 6–23',true);return;}
-  {const hv=n=>{const e=document.querySelector('#modalBd [data-adm="'+n+'"]');return e?String(e.value||'').trim():'';};
-   const was=String(origP['Kardex: NEWS2 แรกรับ']||'').trim()!==''||String(origP['SOS Score']||'').trim()!=='';
-   if((!editPtId||was)&&(hv('news2')===''||hv('sos')==='')){toast('กรุณากรอกสัญญาณชีพแรกรับให้ครบ (BT · HR · RR · SBP · SpO₂ · ความรู้สึกตัว) เพื่อคำนวณ NEWS2 และ SOS',true);return;}}
   if(missing.length){toast('กรุณากรอก: '+missing.join(', '),true);return;}
   // ── Consult: ต้องตอบว่ามีแผนกที่ Consult หรือไม่ (ผู้ป่วยใหม่ หรือเมื่อมีการแก้ส่วนนี้) ถ้า Yes ต้องเลือกแผนกและแพทย์ให้ครบทุกแถว ──
   if(!editPtId||_consultDirty){
@@ -4294,7 +4324,7 @@ async function savePatient(){
   try{
     if(editPtId){await api('savePatient',{},{month:m,year:yr,id:editPtId,data});await api('writeLog',{},{user:currentUser.fullname,action:'แก้ไขผู้ป่วย '+data['ชื่อ-สกุล']});}
     else{await api('savePatient',{},{month:m,year:yr,data});await api('writeLog',{},{user:currentUser.fullname,action:'เพิ่มผู้ป่วย '+data['ชื่อ-สกุล']});}
-    closeModal();toast('บันทึกสำเร็จ ✓');
+    draftClear();closeModal();toast('บันทึกสำเร็จ ✓');
     Object.keys(_dashCache).forEach(k=>delete _dashCache[k]);
     await loadPatients(true);loadLog();
     // ถ้ากำลังดูหน้าแผนผังเตียงอยู่ ให้รีเฟรชด้วย (เผื่อกดแก้ไขมาจากหน้านี้)
@@ -6771,10 +6801,10 @@ function buildKardexHtml(p,k,edit){
   const admRecorded=kxv(k,'news2Adm')!==''&&sos0!=='';
   const scoresHtmlView=kxRow('Apache IV',apache?_ht(apache)+(apm?' <span class="kx-sys">(Mortality '+_ht(apm)+(/%/.test(apm)?'':'%')+')</span>':''):'<span class="kx-empty">-</span>')
     +kxRow('NEWS2',kxAdmNum('news2Adm',20,'0–20')+(!edit&&kxv(k,'news2Adm')!==''&&n2a>=5?' <span class="n2-high">'+(n2a>=7?'เสี่ยงสูง':'เสี่ยงปานกลาง')+'</span>':''))
-    +kxRow('SOS',sos0?'<b'+(Number(sos0)>=4?' class="n2-high"':'')+'>'+_ht(sos0)+'</b>'+(edit?' <span class="kx-sys">(แก้ได้ที่ฟอร์มข้อมูลผู้ป่วย)</span>':''):'<span class="kx-empty">-</span>')
+    +kxRow('SOS',sos0?'<b'+(Number(sos0)>=4?' class="n2-high"':'')+'>'+_ht(sos0)+'</b>':'<span class="kx-empty">-</span>')
     +kxRow('SOFA',kxAdmNum('sofa',24,'0–24')+' <span class="kx-sys">(ประเมินภายใน 24 ชม.แรก)</span>')
     +kxRow('Falling',kxText(p['Falling']));
-  const scoresHtml=(edit&&!admRecorded)?admSectionHtml(p,'kardex',!k._at)+kxRow('Falling',kxText(p['Falling'])):scoresHtmlView;
+  const scoresHtml=edit?admSectionHtml(p,'kardex',!k._at&&!admRecorded,{news2:kxv(k,'news2Adm'),sos:sos0,sofa:kxv(k,'sofa'),apache:apache,apm:apm})+kxRow('Falling',kxText(p['Falling'])+' <span class="kx-sys">(แก้ได้ที่ฟอร์มข้อมูลผู้ป่วย)</span>'):scoresHtmlView;
   // การติดเชื้อ (จากระบบ): VAP / CAUTI / SSI / MDR + เชื้อที่พบ + สิ่งส่งตรวจ  (CLABSI แสดงในหัวข้อ Complication ตามแบบของหน่วย)
   const infFlags=KX_INF_FLAGS.filter(f=>/^(ใช่|yes)$/i.test(String(p[f]||'').trim()));
   const pathogen=String(p['ชนิดของเชื้อที่พบ']||'').trim(),specimen=String(p['ชนิดสิ่งส่งตรวจ']||'').trim();

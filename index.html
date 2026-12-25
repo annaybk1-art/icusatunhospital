@@ -904,10 +904,10 @@ textarea.kx-in{overflow:hidden}
           <table>
             <thead><tr>
               <th>#</th><th>ลำดับปี</th><th>Admit</th><th>เวลา</th><th>เตียง</th><th>ชื่อ-สกุล</th><th>HN</th>
-              <th>อายุ</th><th>U/D</th><th>ยาเดิม</th><th>Last dose</th><th>Dx แรกรับ</th><th>Dx สุดท้าย</th><th>แพทย์</th><th>ประเภท</th>
-              <th>D/C</th><th>วันนอน</th><th>เหตุผล DC</th><th>รับยาเดิม 24 ชม.</th><th>ผู้บันทึก D/C</th><th>Apache IV</th><th>SOS</th><th>Bedsore</th><th>Falling</th><th>Braden</th><th>CPR</th><th>Unplan CPR</th><th>Unplan ICU</th><th>Re-admit</th><th>สถานะ</th><th>จัดการ</th>
+              <th>อายุ</th><th>สิทธิ์</th><th>ประเภทรับ</th><th>Ward รับ</th><th>ผู้บันทึก Admit</th><th>U/D</th><th>ยาเดิม</th><th>Last dose</th><th>Dx แรกรับ</th><th>Dx สุดท้าย</th><th>แพทย์</th><th>ประเภท</th><th>ผ่าตัด</th><th>Consult</th>
+              <th>D/C</th><th>วันนอน</th><th>เหตุผล DC</th><th>Ward/Hospital จำหน่าย</th><th>สาเหตุ / เหตุผล Refer</th><th>Palliative</th><th>รับยาเดิม 24 ชม.</th><th>เหตุผลไม่ได้รับยาเดิม</th><th>Last dose ส่งห้องยา</th><th>ผู้บันทึก D/C</th><th>Apache IV</th><th>SOS</th><th>Braden</th><th>Bedsore</th><th>Falling</th><th>CPR</th><th>Unplan CPR</th><th>Unplan ICU</th><th>Re-admit</th><th>สถานะ</th><th>จัดการ</th>
             </tr></thead>
-            <tbody id="ptTbl"><tr><td colspan="26" class="loading-msg">กำลังโหลด...</td></tr></tbody>
+            <tbody id="ptTbl"><tr><td colspan="42" class="loading-msg">กำลังโหลด...</td></tr></tbody>
           </table>
         </div>
         <div class="pager">
@@ -1880,7 +1880,7 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('ope
 // ทุกครั้งที่ปล่อยเวอร์ชันใหม่: แก้ APP_VERSION ในไฟล์นี้ และ APP_LATEST_VERSION ใน Code.gs ให้เป็นเลขเดียวกัน
 // รูปแบบ 'YYYY-MM-DD.NN' (เทียบเป็นข้อความได้ — เวอร์ชันใหม่กว่าจะมีค่ามากกว่า)
 // ============================================================
-const APP_VERSION='2026-10-17.113';
+const APP_VERSION='2026-10-17.114';
 // เทียบเลขเวอร์ชัน 'YYYY-MM-DD.NN' แบบตัวเลข (เทียบเป็นข้อความผิด: '.99' จะมากกว่า '.100')
 function verCmp(a,b){const f=v=>{const m=String(v||'').match(/^(\d{4}-\d{2}-\d{2})(?:\.(\d+))?/);return m?[m[1],parseInt(m[2]||'0',10)]:['',0];};const x=f(a),y=f(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1];}
 let _updateDismissedAt=0,_lastUpdateCheck=0;
@@ -3090,7 +3090,7 @@ function filterBy(val){
   document.getElementById('ptTblWrap').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-const CF_GET=[null,null,p=>String(fmtDate(p['Admit (Date)'])==null?'':fmtDate(p['Admit (Date)'])),p=>String(String(p['Admit (Time)']||'').slice(0,5)==null?'':String(p['Admit (Time)']||'').slice(0,5)),p=>String(p['เตียง']==null?'':p['เตียง']),p=>String(p['ชื่อ-สกุล']==null?'':p['ชื่อ-สกุล']),p=>String(p['HN']==null?'':p['HN']),p=>String(p['อายุ']==null?'':p['อายุ']),p=>String(p['U/D']==null?'':p['U/D']),p=>String(p['ยาเดิม']==null?'':p['ยาเดิม']),p=>String(p['Last dose taken (Date)']?fmtDate(p['Last dose taken (Date)'])+' '+String(p['Last dose taken (Time)']||'').slice(0,5):''==null?'':p['Last dose taken (Date)']?fmtDate(p['Last dose taken (Date)'])+' '+String(p['Last dose taken (Time)']||'').slice(0,5):''),p=>String(p['Diagnosis แรกรับ']==null?'':p['Diagnosis แรกรับ']),p=>String(p['แพทย์เจ้าของไข้']==null?'':p['แพทย์เจ้าของไข้']),p=>String(p['ประเภทผู้ป่วย']==null?'':p['ประเภทผู้ป่วย']),p=>String(fmtDate(p['D/C (Date)'])==null?'':fmtDate(p['D/C (Date)'])),p=>String(p['Admit (Date)']?daysBetween(p['Admit (Date)'],p['D/C (Date)']||localToday()):''==null?'':p['Admit (Date)']?daysBetween(p['Admit (Date)'],p['D/C (Date)']||localToday()):''),p=>String(p['เหตุผลจำหน่าย']==null?'':p['เหตุผลจำหน่าย']),p=>String((p['รับยาเดิมก่อน D/C 24 ชม.']||'')+' '+(p['เหตุผลไม่ได้รับยาเดิม']||'')==null?'':(p['รับยาเดิมก่อน D/C 24 ชม.']||'')+' '+(p['เหตุผลไม่ได้รับยาเดิม']||'')),p=>String(p['ผู้บันทึก D/C']==null?'':p['ผู้บันทึก D/C']),p=>String(p['Apache IV Score']==null?'':p['Apache IV Score']),p=>String((()=>{try{return (JSON.parse(p['Pressure Injury']||'[]')||[]).map(e=>e.grade||'').join(', ');}catch(e){return ''}})()==null?'':(()=>{try{return (JSON.parse(p['Pressure Injury']||'[]')||[]).map(e=>e.grade||'').join(', ');}catch(e){return ''}})()),p=>String(p['Falling']==null?'':p['Falling']),p=>String(p['CPR']==='Yes'?'CPR':''==null?'':p['CPR']==='Yes'?'CPR':''),p=>String(p['Unplanned CPR']==null?'':p['Unplanned CPR']),p=>String(p['Unplanned ICU']==null?'':p['Unplanned ICU']),p=>String(p['Re-admit ICU']==null?'':p['Re-admit ICU']),p=>String(p['สถานะ']==null?'':p['สถานะ']),null,p=>String(p['SOS Score']==null?'':p['SOS Score'])];
+const CF_GET=[null,null,p=>String(fmtDate(p['Admit (Date)'])==null?'':fmtDate(p['Admit (Date)'])),p=>String(String(p['Admit (Time)']||'').slice(0,5)==null?'':String(p['Admit (Time)']||'').slice(0,5)),p=>String(p['เตียง']==null?'':p['เตียง']),p=>String(p['ชื่อ-สกุล']==null?'':p['ชื่อ-สกุล']),p=>String(p['HN']==null?'':p['HN']),p=>String(p['อายุ']==null?'':p['อายุ']),p=>String(p['U/D']==null?'':p['U/D']),p=>String(p['ยาเดิม']==null?'':p['ยาเดิม']),p=>String(p['Last dose taken (Date)']?fmtDate(p['Last dose taken (Date)'])+' '+String(p['Last dose taken (Time)']||'').slice(0,5):''==null?'':p['Last dose taken (Date)']?fmtDate(p['Last dose taken (Date)'])+' '+String(p['Last dose taken (Time)']||'').slice(0,5):''),p=>String(p['Diagnosis แรกรับ']==null?'':p['Diagnosis แรกรับ']),p=>String(p['แพทย์เจ้าของไข้']==null?'':p['แพทย์เจ้าของไข้']),p=>String(p['ประเภทผู้ป่วย']==null?'':p['ประเภทผู้ป่วย']),p=>String(fmtDate(p['D/C (Date)'])==null?'':fmtDate(p['D/C (Date)'])),p=>String(p['Admit (Date)']?daysBetween(p['Admit (Date)'],p['D/C (Date)']||localToday()):''==null?'':p['Admit (Date)']?daysBetween(p['Admit (Date)'],p['D/C (Date)']||localToday()):''),p=>String(p['เหตุผลจำหน่าย']==null?'':p['เหตุผลจำหน่าย']),p=>String((p['รับยาเดิมก่อน D/C 24 ชม.']||'')+' '+(p['เหตุผลไม่ได้รับยาเดิม']||'')==null?'':(p['รับยาเดิมก่อน D/C 24 ชม.']||'')+' '+(p['เหตุผลไม่ได้รับยาเดิม']||'')),p=>String(p['ผู้บันทึก D/C']==null?'':p['ผู้บันทึก D/C']),p=>String(p['Apache IV Score']==null?'':p['Apache IV Score']),p=>String((()=>{try{return (JSON.parse(p['Pressure Injury']||'[]')||[]).map(e=>e.grade||'').join(', ');}catch(e){return ''}})()==null?'':(()=>{try{return (JSON.parse(p['Pressure Injury']||'[]')||[]).map(e=>e.grade||'').join(', ');}catch(e){return ''}})()),p=>String(p['Falling']==null?'':p['Falling']),p=>String(p['CPR']==='Yes'?'CPR':''==null?'':p['CPR']==='Yes'?'CPR':''),p=>String(p['Unplanned CPR']==null?'':p['Unplanned CPR']),p=>String(p['Unplanned ICU']==null?'':p['Unplanned ICU']),p=>String(p['Re-admit ICU']==null?'':p['Re-admit ICU']),p=>String(p['สถานะ']==null?'':p['สถานะ']),null,p=>String(p['SOS Score']==null?'':p['SOS Score']),p=>String(p['สิทธิ']==null?'':p['สิทธิ']),p=>String(p['การรับ']==null?'':p['การรับ']),p=>String(p['Ward ที่รับ']==null?'':p['Ward ที่รับ']),p=>String(p['ผู้บันทึก Admit']==null?'':p['ผู้บันทึก Admit']),p=>String(p['ผ่าตัด']==null?'':p['ผ่าตัด']),p=>String(p['ชนิดการผ่าตัด']==null?'':p['ชนิดการผ่าตัด']),p=>String(p['มีแผนกที่ Consult']==null?'':p['มีแผนกที่ Consult']),p=>String(p['แผนกที่ Consult']==null?'':p['แผนกที่ Consult']),p=>String(p['Ward/Hospital']==null?'':p['Ward/Hospital']),p=>String(p['สาเหตุการเสียชีวิต']==null?'':p['สาเหตุการเสียชีวิต']),p=>String(p['เหตุผลที่ต้อง Refer']==null?'':p['เหตุผลที่ต้อง Refer']),p=>String(p['Palliative']==null?'':p['Palliative']),p=>String(p['เหตุผลไม่ได้รับยาเดิม']==null?'':p['เหตุผลไม่ได้รับยาเดิม']),p=>String(p['Last dose ส่งห้องยา']==null?'':p['Last dose ส่งห้องยา']),p=>String(p['Pressure sore']==null?'':p['Pressure sore'])];
 function applyFilter(){
   const q=(document.getElementById('srch').value||'').toLowerCase();
   if(_draftView){_filtPts=draftPseudoRows(q.trim());_curPg=1;renderTbl();return;}
@@ -3199,11 +3199,20 @@ const PTX_COLS=[
  {k:'doc',t:'แพทย์',f:p=>p['แพทย์เจ้าของไข้']},
  {k:'type',t:'ประเภท',f:p=>p['ประเภทผู้ป่วย']},
  {k:'rights',t:'สิทธิ',f:p=>p['สิทธิ']},
+ {k:'wardIn',t:'Ward ที่รับ',f:p=>p['Ward ที่รับ']},
+ {k:'recAdm',t:'ผู้บันทึก Admit',f:p=>p['ผู้บันทึก Admit']},
+ {k:'surg',t:'ผ่าตัด',f:p=>p['ผ่าตัด']==='Yes'?'Yes'+(p['ชนิดการผ่าตัด']?': '+p['ชนิดการผ่าตัด']:''):(p['ผ่าตัด']||'')},
+ {k:'consult',t:'Consult',f:p=>p['มีแผนกที่ Consult']==='Yes'?'Yes'+(p['แผนกที่ Consult']?': '+p['แผนกที่ Consult']:''):(p['มีแผนกที่ Consult']||'')},
+ {k:'dcTime',t:'เวลา D/C',f:p=>String(p['D/C (Time)']||'').slice(0,5)},
+ {k:'wardDc',t:'Ward/Hospital จำหน่าย',f:p=>p['Ward/Hospital']},
+ {k:'dcDetail',t:'สาเหตุ/เหตุผล Refer',f:p=>p['สาเหตุการเสียชีวิต']||p['เหตุผลที่ต้อง Refer']||''},
+ {k:'pall',t:'Palliative',f:p=>p['Palliative']},
+ {k:'medWhy',t:'เหตุผลไม่ได้รับยาเดิม',f:p=>p['เหตุผลไม่ได้รับยาเดิม']},
  {k:'apache',t:'Apache IV',f:p=>p['Apache IV Score']},
  {k:'sos',t:'SOS',f:p=>p['SOS Score']},
  {k:'vent',t:'Ventilator',f:p=>p['Ventilator (Name)']},
- {k:'pi',t:'Bedsore',f:p=>{try{const g=(JSON.parse(p['Pressure Injury']||'[]')||[]).map(e=>e.grade||'').join(', ');return g||(p['Pressure sore']==='ไม่มี'?'ไม่มี':'');}catch(e){return '';}}},
  {k:'braden',t:'Braden',f:p=>p['Braden Score']},
+ {k:'pi',t:'Bedsore',f:p=>{try{const g=(JSON.parse(p['Pressure Injury']||'[]')||[]).map(e=>e.grade||'').join(', ');return g||(p['Pressure sore']==='ไม่มี'?'ไม่มี':'');}catch(e){return '';}}},
  {k:'cpr',t:'CPR',f:p=>p['CPR']==='Yes'?'CPR':''},
  {k:'unCpr',t:'Unplanned CPR',f:p=>p['Unplanned CPR']},
  {k:'unIcu',t:'Unplanned ICU',f:p=>p['Unplanned ICU']},
@@ -3274,7 +3283,7 @@ window.addEventListener('resize',()=>{try{ptFreeze();}catch(e){}});
 function renderTbl(){
   updateDraftCnt();
   const s=(_curPg-1)*pgSz,e=Math.min(s+pgSz,_filtPts.length),rows=_filtPts.slice(s,e);
-  if(!rows.length){document.getElementById('ptTbl').innerHTML=`<tr><td colspan="26" class="loading-msg">${_draftView?'ยังไม่มีข้อมูลร่าง':'ไม่พบข้อมูล'}</td></tr>`;document.getElementById('pgInfo').textContent='ไม่พบข้อมูล';return;}
+  if(!rows.length){document.getElementById('ptTbl').innerHTML=`<tr><td colspan="42" class="loading-msg">${_draftView?'ยังไม่มีข้อมูลร่าง':'ไม่พบข้อมูล'}</td></tr>`;document.getElementById('pgInfo').textContent='ไม่พบข้อมูล';return;}
   const m=parseInt(document.getElementById('fMonth').value),yr=parseInt(document.getElementById('fYear').value);
   
   // คำนวณลำดับปีงบ (ต.ค.-ก.ย.) เริ่ม1ใหม่ทุกต.ค.
@@ -3312,6 +3321,10 @@ function renderTbl(){
       <td style="font-weight:500;white-space:nowrap">${p['ชื่อ-สกุล']||'-'}</td>
       <td style="color:#00897b;font-weight:500">${p['HN']||'-'}</td>
       <td>${p['อายุ']||'-'}</td>
+      <td style="font-size:10.5px;white-space:nowrap">${p['สิทธิ']||'-'}</td>
+      <td style="font-size:10.5px;white-space:nowrap">${p['การรับ']||'-'}</td>
+      <td style="font-size:10.5px;white-space:nowrap">${p['Ward ที่รับ']||'-'}</td>
+      <td style="font-size:10.5px;white-space:nowrap">${p['ผู้บันทึก Admit']||'-'}</td>
       <td style="font-size:10.5px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${String(p['U/D']||'-').substring(0,20)}</td>
       <td style="text-align:center;font-size:11px">${p['ยาเดิม']||'-'}</td>
       <td style="text-align:center;font-size:10.5px;white-space:nowrap">${p['ยาเดิม']==='มี'&&p['Last dose taken (Date)']?fmtDate(p['Last dose taken (Date)'])+(p['Last dose taken (Time)']?' '+String(p['Last dose taken (Time)']).slice(0,5):''):'-'}</td>
@@ -3319,16 +3332,23 @@ function renderTbl(){
       <td style="font-size:10.5px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer" title="${esc(p['Diag สุดท้าย'])}" onclick="alert('${esc(p['Diag สุดท้าย']||'-')}')">${String(p['Diag สุดท้าย']||'').substring(0,30)||'-'}</td>
       <td style="font-size:10.5px;white-space:nowrap">${p['แพทย์เจ้าของไข้']||'-'}</td>
       <td>${p['ประเภทผู้ป่วย']||'-'}</td>
-      <td style="white-space:nowrap">${fmtDate(p['D/C (Date)'])||'-'}</td>
+      <td style="font-size:10.5px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${_ha(String(p['ชนิดการผ่าตัด']||''))}">${p['ผ่าตัด']==='Yes'?'Yes'+(p['ชนิดการผ่าตัด']?': '+_ht(p['ชนิดการผ่าตัด']):''):(p['ผ่าตัด']?_ht(p['ผ่าตัด']):'-')}</td>
+      <td style="font-size:10.5px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${_ha(String(p['แผนกที่ Consult']||''))}">${p['มีแผนกที่ Consult']==='Yes'?'Yes'+(p['แผนกที่ Consult']?': '+_ht(p['แผนกที่ Consult']):''):(p['มีแผนกที่ Consult']?_ht(p['มีแผนกที่ Consult']):'-')}</td>
+      <td style="white-space:nowrap">${fmtDate(p['D/C (Date)'])||'-'}${p['D/C (Time)']?'<div style="font-size:10px;color:#6b7280">'+_ht(String(p['D/C (Time)']).slice(0,5))+'</div>':''}</td>
       <td style="text-align:center">${p['Admit (Date)']&&!isDr?losOf(p):'-'}</td>
       <td>${dc?`<span class="${dcC}" style="font-size:10.5px">${dc}</span>`:'-'}</td>
+      <td style="font-size:10.5px;white-space:nowrap">${p['Ward/Hospital']||'-'}</td>
+      <td style="font-size:10.5px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_ht(String(p['สาเหตุการเสียชีวิต']||p['เหตุผลที่ต้อง Refer']||'-'))}</td>
+      <td style="text-align:center;font-size:11px">${p['Palliative']?_ht(p['Palliative']):'-'}</td>
       <td style="font-size:10.5px;text-align:center">${(()=>{const v=p['รับยาเดิมก่อน D/C 24 ชม.'];if(!v)return '<span style="color:#9ca3af">รอ</span>';return v==='ใช่'?'<span style="color:#2e7d32;font-weight:700">ใช่</span>':'<span style="color:#c62828;font-weight:700" title="'+esc(p['เหตุผลไม่ได้รับยาเดิม']||'')+'">ไม่</span>'+(p['เหตุผลไม่ได้รับยาเดิม']?'<div style="font-size:9.5px;color:#6b7280;white-space:normal;max-width:110px">'+esc(p['เหตุผลไม่ได้รับยาเดิม'])+'</div>':'');})()}</td>
+      <td style="font-size:10.5px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p['เหตุผลไม่ได้รับยาเดิม']?_ht(p['เหตุผลไม่ได้รับยาเดิม']):'-'}</td>
+      <td style="text-align:center;font-size:11px">${p['Last dose ส่งห้องยา']?_ht(p['Last dose ส่งห้องยา']):'-'}</td>
       <td style="font-size:10.5px;white-space:nowrap">${p['ผู้บันทึก D/C']||'-'}</td>
       <td style="text-align:center;font-weight:700;color:#c62828">${p['Apache IV Score']||'-'}</td>
       <td style="text-align:center;font-weight:700;color:${Number(p['SOS Score'])>=4?'#c62828':'inherit'}">${p['SOS Score']!==undefined&&String(p['SOS Score']).trim()!==''?p['SOS Score']:'-'}</td>
+      <td style="text-align:center;font-size:11px">${(()=>{const b=p['Braden Score'];if(b===undefined||b==='')return '-';const r=kxBrRisk(Number(b));return '<b style="color:'+r[1]+'" title="'+r[0]+'">'+b+'</b>';})()}</td>
       <td style="text-align:center;font-size:10px">${(()=>{try{const ev=JSON.parse(p['Pressure Injury']||'[]');return ev.length?ev.map(e=>(e.grade||'')+(e.date?' ('+fmtDate(e.date)+')':'')).join(', '):(p['Pressure sore']==='ไม่มี'?'ไม่มี':'-');}catch(e){return '-';}})()}</td>
       <td>${fl?`<span class="${flC}">${fl}</span>`:'-'}</td>
-      <td style="text-align:center;font-size:11px">${(()=>{const b=p['Braden Score'];if(b===undefined||b==='')return '-';const r=kxBrRisk(Number(b));return '<b style="color:'+r[1]+'" title="'+r[0]+'">'+b+'</b>';})()}</td>
       <td style="text-align:center">${p['CPR']==='Yes'?'<span style="color:#c62828;font-weight:700">CPR</span>':'-'}</td>
       <td style="text-align:center;font-size:11px">${p['Unplanned CPR']==='ใช่'?'<span style="color:#c62828;font-weight:700">ใช่</span>':(p['Unplanned CPR']==='ไม่ใช่'?'ไม่ใช่':'-')}</td>
       <td style="text-align:center;font-size:11px">${p['Unplanned ICU']==='ใช่'?'<span style="color:#c62828;font-weight:700">ใช่</span>':(p['Unplanned ICU']==='ไม่ใช่'?'ไม่ใช่':'-')}</td>

@@ -1875,7 +1875,9 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('ope
 // ทุกครั้งที่ปล่อยเวอร์ชันใหม่: แก้ APP_VERSION ในไฟล์นี้ และ APP_LATEST_VERSION ใน Code.gs ให้เป็นเลขเดียวกัน
 // รูปแบบ 'YYYY-MM-DD.NN' (เทียบเป็นข้อความได้ — เวอร์ชันใหม่กว่าจะมีค่ามากกว่า)
 // ============================================================
-const APP_VERSION='2026-10-17.103';
+const APP_VERSION='2026-10-17.104';
+// เทียบเลขเวอร์ชัน 'YYYY-MM-DD.NN' แบบตัวเลข (เทียบเป็นข้อความผิด: '.99' จะมากกว่า '.100')
+function verCmp(a,b){const f=v=>{const m=String(v||'').match(/^(\d{4}-\d{2}-\d{2})(?:\.(\d+))?/);return m?[m[1],parseInt(m[2]||'0',10)]:['',0];};const x=f(a),y=f(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1];}
 let _updateDismissedAt=0,_lastUpdateCheck=0;
 
 async function checkAppUpdate(force=false){
@@ -1885,7 +1887,7 @@ async function checkAppUpdate(force=false){
     const r=await api('getVersion');
     const sv=String((r&&r.version)||'');
     // เตือนเฉพาะเมื่อเซิร์ฟเวอร์ "ใหม่กว่า" เครื่องนี้ (กันเตือนผิดตอนอัปโหลด HTML ก่อน deploy Code.gs)
-    if(sv && sv>APP_VERSION) showUpdateBanner(r.message);
+    if(sv && verCmp(sv,APP_VERSION)>0) showUpdateBanner(r.message);
     else hideUpdateBanner();
   }catch(e){ /* เงียบไว้: Code.gs เก่าที่ยังไม่มี getVersion หรือเน็ตหลุด */ }
 }
@@ -6589,7 +6591,7 @@ let _kxSrvOkAt=0;
 async function kxServerOk(){
   if(Date.now()-_kxSrvOkAt<10*60*1000)return true;               // เช็คแล้วผ่านภายใน 10 นาที ไม่ต้องเช็คซ้ำ
   let sv='';try{const r=await api('getVersion');sv=String((r&&r.version)||'');}catch(e){sv='';}
-  if(sv&&sv>=KX_MIN_SERVER){_kxSrvOkAt=Date.now();return true;}
+  if(sv&&verCmp(sv,KX_MIN_SERVER)>=0){_kxSrvOkAt=Date.now();return true;}
   return false;
 }
 const KX_MAX_JSON=45000;   // เพดานขนาดข้อมูลต่อ 1 คอลัมน์ Kardex (เซลล์ชีตจุ 50,000 ตัวอักษร เผื่อไว้)
